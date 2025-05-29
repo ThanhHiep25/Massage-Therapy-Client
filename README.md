@@ -1,5 +1,12 @@
 
-# 💆‍♀️ Spa Massage Booking Client - (Dành cho cửa hàng spa - admin)
+# 🍃 Spa Massage Booking Client - (Dành cho cửa hàng spa - admin)
+
+## Người thực hiện :
+
+### Nguyễn Thành Hiệp
+
+
+### Trần Văn Tú
 
 **Spa Massage** là hệ thống quản lý lịch hẹn trực tuyến dành cho các cơ sở **spa** và **massage**. Ứng dụng giúp tối ưu quy trình đặt lịch, quản lý khách hàng, dịch vụ, nhân viên và thanh toán, mang lại trải nghiệm thuận tiện cho khách hàng và hiệu quả trong vận hành cho spa.
 
