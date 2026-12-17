@@ -12,7 +12,7 @@ import {
 } from '../../service/apiCustomer';
 import { CustomerDataFull } from '../../interface/CustomerData_interface';
 import RenderNotFound from '../../components/notFound/renderNotFound';
-import { FaFileExcel, FaLeaf } from 'react-icons/fa';
+import { FaFileExcel } from 'react-icons/fa';
 import { useAuth } from '../../hooks/AuthContext';
 
 

@@ -2,7 +2,6 @@ import { XIcon } from 'lucide-react';
 import { AppointmentResponse } from '../../interface/Appointment_interface';
 import { useEffect, useState } from 'react';
 import { createPayment, saveGooglePayPaymentInfo } from '../../service/apiPayment'; // Import hàm createPayment
-import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom';
 import { Payment } from '@mui/icons-material';
 import GooglePayButton from '@google-pay/button-react';

@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { FaUser, FaRobot, FaPaperPlane } from "react-icons/fa";
 import { marked } from "marked";
-import { motion } from 'framer-motion'
 import { Spa } from "@mui/icons-material";
 import { LoaderCircleIcon } from "lucide-react";
 import { getServiceSPA } from "../../service/apiService";

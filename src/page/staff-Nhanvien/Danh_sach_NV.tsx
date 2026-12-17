@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 import { Position, StaffDataFull } from "../../interface/StaffData_interface";
 import { Pagination } from "@mui/material";
 import RenderNotFound from "../../components/notFound/renderNotFound";
-import { FaFileExcel, FaLeaf } from "react-icons/fa";
+import { FaFileExcel } from "react-icons/fa";
 import axios from "axios";
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;

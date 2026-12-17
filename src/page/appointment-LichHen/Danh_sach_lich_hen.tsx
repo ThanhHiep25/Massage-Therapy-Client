@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { deleteAppointment, exportAppointmentToExcel, getAppointmentAll, updateStatusPaid } from "../../service/apiAppoinment";
 import { AppointmentResponse } from '../../interface/Appointment_interface';
-import { motion } from 'framer-motion'
 import AppointmentDetailModal from "./AppointmentDetailModal";
 import { toast, ToastContainer } from "react-toastify";
 import AppointmentList from "../../components/appointment/AppointmentList";
 import AppointmentFilters from "../../components/appointment/AppointmentFilters";
 import AnonymousAppointmentList from "../../components/appointment/AnonymousAppointmentList";
 import PaymentModal from "../Payment/PaymentModal";
-import { FaFileExcel, FaLeaf } from "react-icons/fa";
+import { FaFileExcel } from "react-icons/fa";
 
 
 

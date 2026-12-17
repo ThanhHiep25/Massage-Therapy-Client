@@ -17,7 +17,6 @@ import { getAuthStaff } from '../../service/apiStaff';
 import CHangePassword_Profile from '../../components/profile/ChangePassword_Profile';
 import { ChangePasswordData } from '../../interface/ChangePassword_interface';
 import { changePassword } from '../../service/apiAuth';
-import { FaLeaf } from 'react-icons/fa';
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;

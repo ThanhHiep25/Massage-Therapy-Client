@@ -7,7 +7,6 @@ import { createAssignmentStaff, deleteAssignmentStaff, getAssignmentStaff, updat
 import "react-datepicker/dist/react-datepicker.css";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { motion } from 'framer-motion'
 import EmployeeList from "../../components/staff/assignmentStaff/EmployeeList";
 import ServiceList from "../../components/staff/assignmentStaff/ServiceList";
 import AssignmentForm from "../../components/staff/assignmentStaff/AssignmentForm";
@@ -18,7 +17,6 @@ import { AppointmentResponse } from "../../interface/Appointment_interface";
 import { getDepartments } from "../../service/apiDepartment";
 import { DepartmentResponse } from "../../interface/Department_interface";
 import Department from "../../components/staff/department/Department";
-import { FaLeaf } from "react-icons/fa";
 
 
 // Danh sách ngày lễ (chuẩn định dạng YYYY-MM-DD)

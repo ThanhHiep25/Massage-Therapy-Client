@@ -4,7 +4,6 @@ import { CloudUpload } from "lucide-react";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { motion } from 'framer-motion'
 import { Positions } from "../../interface/Position_interface"; // Giả sử bạn có interface này
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;

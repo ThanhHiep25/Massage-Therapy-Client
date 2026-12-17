@@ -5,7 +5,6 @@ import { CloudUpload, Delete, LoaderCircleIcon } from "lucide-react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios, { AxiosResponse } from "axios";
-import { motion } from 'framer-motion'
 import { Category, CategoryForm, CloudinaryResponse, ServiceSPAForm } from "../../interface/ServiceSPA_interface";
 import { DeleteForever } from "@mui/icons-material";
 

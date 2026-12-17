@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { addCustomerNoOTP } from "../../service/apiCustomer";
 import axios from "axios";
 import { CloudUpload } from "lucide-react";
-import { motion } from "framer-motion";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 

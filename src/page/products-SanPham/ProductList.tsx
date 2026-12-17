@@ -4,14 +4,13 @@ import { ProductForm, ProductResponse } from '../../interface/Products_interface
 import ProductDetailModal from '../../components/products/ProductDetailModal'; // Import modal
 import RenderNotFound from '../../components/notFound/renderNotFound';
 import { Pagination } from '@mui/material';
-import { motion } from 'framer-motion'
 import { toast, ToastContainer } from 'react-toastify';
 import { getCategories } from '../../service/apiService';
 import { Category } from '../../interface/ServiceSPA_interface';
 import axios from 'axios';
 import { LayoutGrid, List, Package, Search } from 'lucide-react';
 import CartProductModal from '../../components/products/CartProductModal';
-import { FaFileExcel, FaLeaf } from 'react-icons/fa';
+import { FaFileExcel } from 'react-icons/fa';
 import ProductStatus from '../../components/products/ProductStatus';
 
 const pageSize = 8

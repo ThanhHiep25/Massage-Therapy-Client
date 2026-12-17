@@ -8,7 +8,6 @@ import { Category, CloudinaryResponse } from '../../interface/ServiceSPA_interfa
 import { CloudUpload } from 'lucide-react';
 import { DeleteForever } from '@mui/icons-material';
 import axios, { AxiosResponse } from 'axios';
-import { motion } from 'framer-motion'
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;

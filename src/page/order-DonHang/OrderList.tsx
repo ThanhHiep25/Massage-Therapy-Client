@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { cancelOrder, deleteOrder, deliveredOrder, exportOrdersToExcel, getAllOrders, paidOrder } from "../../service/apiOrder";
 import { OrderResponse } from "../../interface/Order_interface";
-import { motion } from "framer-motion";
 import RenderNotFound from "../../components/notFound/renderNotFound";
 import { CreditCard, Search } from "lucide-react";
 import { Pagination } from "@mui/material";
 import PaymentOrderModal from "../Payment/PaymentOrderModal";
-import { FaFileExcel, FaLeaf } from "react-icons/fa";
+import { FaFileExcel } from "react-icons/fa";
 import OrderStatus from "./OrderStatus";
 import { toast, ToastContainer } from "react-toastify";
 

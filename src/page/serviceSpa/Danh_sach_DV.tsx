@@ -4,11 +4,10 @@ import { getServiceSPA, deleteServiceSPA, activateServiceSPA, deactivateServiceS
 import 'react-toastify/dist/ReactToastify.css';
 import { toast, ToastContainer } from 'react-toastify';
 import { AlarmClock, Ban, Edit, LayoutGrid, List, ShieldCheck, Trash2 } from "lucide-react";
-import { motion } from 'framer-motion'
 import { Category, ServiceFull, ServiceSPAFormUpdate } from "../../interface/ServiceSPA_interface";
 import RenderNotFound from "../../components/notFound/renderNotFound";
 import { useAuth } from "../../hooks/AuthContext";
-import { FaFileExcel, FaLeaf } from "react-icons/fa";
+import { FaFileExcel } from "react-icons/fa";
 import ServiceSpaDetailModal from "../../components/servicespa/ServiceSpaDetailModal";
 import ServiceSpaEditModal from "../../components/servicespa/ServiceSpaEditModal";
 

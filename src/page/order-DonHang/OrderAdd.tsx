@@ -7,7 +7,6 @@ import { createOrder } from "../../service/apiOrder";
 import { CustomerDataFull } from "../../interface/CustomerData_interface";
 import { OrderItemResponse, Order } from "../../interface/Order_interface";
 import { toast, ToastContainer } from "react-toastify";
-import { motion } from "framer-motion";
 import { updatesaleProduct } from "../../service/apiProduct";
 
 const OrderAdd = () => {

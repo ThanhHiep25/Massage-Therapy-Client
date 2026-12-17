@@ -5,7 +5,6 @@ import { Fragment } from "react";
 import { getCustomers } from "../../service/apiCustomer";
 import { getServiceSPA } from "../../service/apiService";
 import { CheckIcon } from "lucide-react";
-import { motion } from 'framer-motion'
 import { CustomerDataFull } from "../../interface/CustomerData_interface";
 import { ServiceFull } from "../../interface/ServiceSPA_interface";
 import { AppointmentForm } from "../../interface/Appointment_interface";

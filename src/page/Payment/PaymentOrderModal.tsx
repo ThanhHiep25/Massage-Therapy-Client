@@ -1,7 +1,6 @@
 import { XIcon } from 'lucide-react';
 import { useState } from 'react';
 import { saveGooglePayPaymentInfo } from '../../service/apiPayment';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Payment } from '@mui/icons-material';
 import GooglePayButton from '@google-pay/button-react';
