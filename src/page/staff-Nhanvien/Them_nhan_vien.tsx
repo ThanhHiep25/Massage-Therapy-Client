@@ -103,7 +103,7 @@ const AddStaffForm: React.FC = () => {
                 return "";
             case 'email':
                 if (!value) return "Vui lòng nhập email.";
-                if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value)) return "Email không hợp lệ.";
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Email không hợp lệ.";
                 return "";
             case 'address':
                 if (!value) return "Vui lòng nhập địa chỉ.";
@@ -260,182 +260,196 @@ const AddStaffForm: React.FC = () => {
    
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="flex flex-col items-center justify-center w-full dark:text-white sm:mt-0 mt-10">
+        <div className="w-full pb-16">
             <ToastContainer position="top-right" autoClose={3000} />
 
-            {/* Form thêm chức vụ */}
-            <div className="w-full max-w-full bg-white dark:bg-gray-800/60 shadow-md rounded-lg p-6 sm:p-8 mb-6">
-                <p className="text-xl sm:text-2xl font-bold mb-4 text-gray-800 dark:text-white">Thêm chức vụ mới</p>
-                <div className="flex flex-col gap-4">
-                    <div>
-                        <label htmlFor="positionName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tên chức vụ:</label>
-                        <input
-                            type="text"
-                            name="positionName"
-                            id="positionName"
-                            value={positionName}
-                            onChange={(e) => setPositionName(e.target.value)}
-                            className="w-full sm:w-[50%] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            required />
-                    </div>
-                    <div>
-                        <label htmlFor="positionDescription" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Mô tả:
-                        <i>(Có thể có hoặc không)</i>
-                        </label>
-                        <input
-                            type="text"
-                            name="positionDescription"
-                            id="positionDescription"
-                            value={positionDescription}
-                            onChange={(e) => setPositionDescription(e.target.value)}
-                            className="w-full sm:w-[50%] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        />
-                    </div>
-                    <button
-                        type="button" // Quan trọng: type="button" để không submit form lớn
-                        className="w-full sm:w-auto max-w-[150px] bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out"
-                        onClick={handleCreatePosition} >
-                        Thêm chức vụ
-                    </button>
-                </div>
+            {/* Header */}
+            <div className="mb-6">
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+                    Thêm nhân viên mới
+                </h2>
+                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                    Điền thông tin hồ sơ để thêm nhân sự vào hệ thống.
+                </p>
             </div>
 
-            {/* Form thêm nhân viên */}
-            <div className="w-full max-w-full bg-white dark:bg-gray-800/60 shadow-md rounded-lg p-6 sm:p-8 mb-10">
-                <div className="mb-6">
-                    <h2 className="text-xl sm:text-2xl  font-bold text-gray-800 dark:text-white">Thêm nhân viên mới ✨</h2>
-                    <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Vui lòng điền đầy đủ thông tin để thêm nhân viên mới.</p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-y-6">
-                    {/* --- Hàng 1: Tên và Điện thoại --- */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6">
-                        <div>
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Họ và tên</label>
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                value={formData.name}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-1 ${errors.name ? 'border-red-500 ring-red-500' : 'border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
-                            />
-                            {/* Hiển thị lỗi */}
-                            {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
-                        </div>
-                        <div>
-                            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Số điện thoại</label>
-                            <input
-                                type="tel" // Sử dụng type="tel" cho số điện thoại
-                                id="phone"
-                                name="phone"
-                                value={formData.phone}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-1 ${errors.phone ? 'border-red-500 ring-red-500' : 'border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
-                            />
-                            {/* Hiển thị lỗi */}
-                            {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
-                        </div>
-                    </div>
-
-                    {/* --- Hàng 2: Email và Địa chỉ --- */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6">
-                        <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-1 ${errors.email ? 'border-red-500 ring-red-500' : 'border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
-                            />
-                            {/* Hiển thị lỗi */}
-                            {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
-                        </div>
-                        <div>
-                            <label htmlFor="address" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Địa chỉ</label>
-                            <input
-                                type="text"
-                                id="address"
-                                name="address"
-                                value={formData.address}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-1 ${errors.address ? 'border-red-500 ring-red-500' : 'border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
-                            />
-                            {/* Hiển thị lỗi */}
-                            {errors.address && <p className="mt-1 text-xs text-red-500">{errors.address}</p>}
-                        </div>
-                    </div>
-
-                    {/* --- Hàng 3: Chức vụ và Ngày bắt đầu --- */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6">
-                        <div>
-                            <label htmlFor="positionId" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chức vụ</label>
-                            <select
-                                id="positionId"
-                                name="positionId"
-                                value={formData.positionId}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-1 ${errors.positionId ? 'border-red-500 ring-red-500' : 'border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}>
-                                <option value="">-- Chọn chức vụ --</option>
-                                {positions.length > 0 ? (
-                                    positions.map((position) => (
-                                        <option key={position.positionId} value={position.positionId}>{position.positionName}
-                                        </option>
-                                    ))
-                                ) : (
-                                    <option disabled>Đang tải hoặc không có chức vụ</option>
-                                )}
-                            </select>
-                            {/* Hiển thị lỗi */}
-                            {errors.positionId && <p className="mt-1 text-xs text-red-500">{errors.positionId}</p>}
-                        </div>
-                        <div>
-                            <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Ngày bắt đầu</label>
-                            <input
-                                type="date"
-                                id="startDate"
-                                name="startDate"
-                                value={formData.startDate}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-1 ${errors.startDate ? 'border-red-500 ring-red-500' : 'border-gray-300 dark:border-gray-600 focus:ring-indigo-500 focus:border-indigo-500'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
-                            />
-                            {/* Hiển thị lỗi */}
-                            {errors.startDate && <p className="mt-1 text-xs text-red-500">{errors.startDate}</p>}
-                        </div>
-                    </div>
-
-                    {/* --- Mô tả công việc --- */}
+            {/* 2-Column Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                {/* Left 2/3: Main Employee Form */}
+                <form
+                    onSubmit={handleSubmit}
+                    className="lg:col-span-2 rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-6 space-y-6"
+                >
                     <div>
-                        <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Mô tả công việc (Tùy chọn)</label>
-                        <textarea
-                            id="description"
-                            name="description"
-                            rows={3}
-                            value={formData.description}
-                            onChange={handleChange}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        ></textarea>
-                        {/* Không cần validation lỗi cho trường tùy chọn */}
+                        <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 pb-3 border-b border-stone-100 dark:border-stone-800">
+                            Thông tin cá nhân
+                        </h3>
+                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="name" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Họ và tên
+                                </label>
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    placeholder="Nguyễn Minh Anh"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    className={`w-full px-3.5 py-2 border rounded-lg text-sm focus:outline-none ${errors.name ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700 focus:border-[#1B4332]'} bg-white dark:bg-stone-900 text-stone-900 dark:text-white`}
+                                />
+                                {errors.name && <p className="mt-1 text-xs text-rose-500">{errors.name}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="phone" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Số điện thoại
+                                </label>
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    name="phone"
+                                    placeholder="0901234567"
+                                    value={formData.phone}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    className={`w-full px-3.5 py-2 border rounded-lg text-sm tabular-nums focus:outline-none ${errors.phone ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700 focus:border-[#1B4332]'} bg-white dark:bg-stone-900 text-stone-900 dark:text-white`}
+                                />
+                                {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="email" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    placeholder="nhanvien@sparoyal.vn"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    className={`w-full px-3.5 py-2 border rounded-lg text-sm focus:outline-none ${errors.email ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700 focus:border-[#1B4332]'} bg-white dark:bg-stone-900 text-stone-900 dark:text-white`}
+                                />
+                                {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="address" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Địa chỉ
+                                </label>
+                                <input
+                                    type="text"
+                                    id="address"
+                                    name="address"
+                                    placeholder="Quận 1, TP.HCM"
+                                    value={formData.address}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    className={`w-full px-3.5 py-2 border rounded-lg text-sm focus:outline-none ${errors.address ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700 focus:border-[#1B4332]'} bg-white dark:bg-stone-900 text-stone-900 dark:text-white`}
+                                />
+                                {errors.address && <p className="mt-1 text-xs text-rose-500">{errors.address}</p>}
+                            </div>
+                        </div>
                     </div>
 
-                    {/* --- Ảnh đại diện --- */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Ảnh đại diện (Tùy chọn - dưới 1MB)</label>
-                        <label htmlFor="file-upload" className={`flex flex-col items-center justify-center w-full h-40 p-4 border-2 border-dashed rounded-lg cursor-pointer transition duration-300 ${errors.image ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600`}>
-                            <CloudUpload className="w-8 h-8 text-gray-500 dark:text-gray-400" />
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">Kéo & thả hoặc nhấn để chọn ảnh</p>
+                        <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 pb-3 border-b border-stone-100 dark:border-stone-800">
+                            Vị trí &amp; Công việc
+                        </h3>
+                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="positionId" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Chức vụ
+                                </label>
+                                <select
+                                    id="positionId"
+                                    name="positionId"
+                                    value={formData.positionId}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    className={`w-full px-3.5 py-2 border rounded-lg text-sm focus:outline-none ${errors.positionId ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700 focus:border-[#1B4332]'} bg-white dark:bg-stone-900 text-stone-900 dark:text-white`}
+                                >
+                                    <option value="">-- Chọn chức vụ --</option>
+                                    {positions.length > 0 ? (
+                                        positions.map((position) => (
+                                            <option key={position.positionId} value={position.positionId}>
+                                                {position.positionName}
+                                            </option>
+                                        ))
+                                    ) : (
+                                        <option disabled>Đang tải hoặc không có chức vụ</option>
+                                    )}
+                                </select>
+                                {errors.positionId && <p className="mt-1 text-xs text-rose-500">{errors.positionId}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="startDate" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Ngày bắt đầu
+                                </label>
+                                <input
+                                    type="date"
+                                    id="startDate"
+                                    name="startDate"
+                                    value={formData.startDate}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    className={`w-full px-3.5 py-2 border rounded-lg text-sm focus:outline-none ${errors.startDate ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700 focus:border-[#1B4332]'} bg-white dark:bg-stone-900 text-stone-900 dark:text-white`}
+                                />
+                                {errors.startDate && <p className="mt-1 text-xs text-rose-500">{errors.startDate}</p>}
+                            </div>
+                        </div>
+
+                        <div className="mt-4">
+                            <label htmlFor="description" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Mô tả công việc <span className="text-stone-400 font-normal">(tuỳ chọn)</span>
+                            </label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows={3}
+                                placeholder="Kỹ năng chuyên môn, ca làm việc ưu tiên..."
+                                value={formData.description}
+                                onChange={handleChange}
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end pt-3 border-t border-stone-100 dark:border-stone-800">
+                        <button
+                            type="submit"
+                            className="bg-[#1B4332] text-[#FAF8F5] text-xs font-medium py-2.5 px-6 rounded-lg hover:bg-[#143326] transition"
+                        >
+                            Thêm nhân viên
+                        </button>
+                    </div>
+                </form>
+
+                {/* Right 1/3: Avatar Upload + Quick Add Position */}
+                <div className="space-y-6">
+                    {/* Avatar Card */}
+                    <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5">
+                        <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-3">
+                            Ảnh đại diện
+                        </h3>
+                        <label
+                            htmlFor="file-upload"
+                            className={`flex flex-col items-center justify-center w-full h-40 p-4 border border-dashed rounded-lg cursor-pointer transition ${errors.image ? 'border-rose-500' : 'border-stone-300 dark:border-stone-700'} bg-stone-50/70 dark:bg-stone-900/50 hover:bg-stone-100 dark:hover:bg-stone-800`}
+                        >
+                            {imagePreview ? (
+                                <img
+                                    src={imagePreview}
+                                    alt="Xem trước"
+                                    className="w-28 h-28 object-cover rounded-full border border-stone-200 dark:border-stone-700"
+                                />
+                            ) : (
+                                <>
+                                    <CloudUpload className="w-7 h-7 text-stone-400" />
+                                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-2 text-center">
+                                        Chọn ảnh đại diện (dưới 2MB)
+                                    </p>
+                                </>
+                            )}
                             <input
                                 id="file-upload"
                                 type="file"
@@ -445,35 +459,60 @@ const AddStaffForm: React.FC = () => {
                                 className="hidden"
                             />
                         </label>
-                        {/* Hiển thị lỗi ảnh (nếu có validation cho ảnh) */}
-                        {errors.image && <p className="mt-1 text-xs text-red-500">{errors.image}</p>}
-                        {/* Thông báo hoặc xem trước */}
-                        {message && !imagePreview && ( // Chỉ hiển thị message nếu chưa có preview
-                            <p className={`mt-2 text-center text-sm ${message.includes("lớn") ? 'text-red-500' : 'text-blue-600'}`}>{message}</p>
-                        )}
-                        {imagePreview && (
-                            <div className="mt-4 text-center">
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">Ảnh xem trước:</p>
-                                <img
-                                    src={imagePreview}
-                                    alt="Xem trước"
-                                    className="w-32 h-32 sm:w-40 sm:h-40 object-cover rounded-lg shadow-md mx-auto border border-gray-300 dark:border-gray-600"
-                                />
-                            </div>
+                        {errors.image && <p className="mt-1.5 text-xs text-rose-500">{errors.image}</p>}
+                        {message && !imagePreview && (
+                            <p className={`mt-2 text-xs ${message.includes("lớn") ? 'text-rose-500' : 'text-stone-500'}`}>{message}</p>
                         )}
                     </div>
 
-                    {/* --- Nút Submit --- */}
-                    <div className="flex justify-center mt-6">
-                        <button
-                            type="submit"
-                            className="w-full sm:w-[50%] bg-indigo-600 text-white py-2.5 px-4 rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
-                            Thêm Nhân Viên
-                        </button>
+                    {/* Quick Add Position Card */}
+                    <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5">
+                        <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-1">
+                            Tạo nhanh chức vụ
+                        </h3>
+                        <p className="text-xs text-stone-500 mb-4">
+                            Thêm chức vụ mới nếu chưa có trong danh sách.
+                        </p>
+                        <div className="space-y-3">
+                            <div>
+                                <label htmlFor="positionName" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1">
+                                    Tên chức vụ
+                                </label>
+                                <input
+                                    type="text"
+                                    name="positionName"
+                                    id="positionName"
+                                    placeholder="VD: Chuyên viên trị liệu"
+                                    value={positionName}
+                                    onChange={(e) => setPositionName(e.target.value)}
+                                    className="w-full px-3 py-2 border border-stone-200 dark:border-stone-700 rounded-lg focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-xs text-stone-900 dark:text-white"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="positionDescription" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1">
+                                    Mô tả <span className="text-stone-400 font-normal">(tuỳ chọn)</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    name="positionDescription"
+                                    id="positionDescription"
+                                    value={positionDescription}
+                                    onChange={(e) => setPositionDescription(e.target.value)}
+                                    className="w-full px-3 py-2 border border-stone-200 dark:border-stone-700 rounded-lg focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-xs text-stone-900 dark:text-white"
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                className="w-full border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-100 text-xs font-medium px-4 py-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-700 transition"
+                                onClick={handleCreatePosition}
+                            >
+                                Thêm chức vụ
+                            </button>
+                        </div>
                     </div>
-                </form>
+                </div>
             </div>
-        </motion.div>
+        </div>
     );
 };
 

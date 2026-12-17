@@ -1,9 +1,10 @@
 import { Listbox } from "@headlessui/react";
+import { Calendar, ChevronDown } from "lucide-react";
 import { AppointmentResponse } from "../../../interface/Appointment_interface";
 
 interface AppointmentListProps {
   appointments: AppointmentResponse[];
-  formData: { appointmentId?: number }; // Cho phép appointmentId là optional
+  formData: { appointmentId?: number };
   setFormData: (data: { appointmentId?: number }) => void;
   searchTerm: string;
   setSearchTerm: (value: string) => void;
@@ -16,68 +17,56 @@ const AppointmentList: React.FC<AppointmentListProps> = ({
   searchTerm,
   setSearchTerm,
 }) => {
-  const filteredAppointments = appointments.filter((appointment) =>
-    appointment.userId?.name.toLowerCase().includes(searchTerm.toLowerCase()) || appointment.gustName?.toString().includes(searchTerm)
+  const filteredAppointments = appointments.filter(
+    (appointment) =>
+      appointment.userId?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      appointment.gustName?.toString().toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const selectedAppt = appointments.find((appt) => appt.id === formData.appointmentId);
+
   return (
-    <div className="flex flex-col gap-2 w-full">
-      <p className="block text-sm mb-2 font-semibold">Danh sách lịch hẹn:</p>
+    <div className="flex flex-col gap-1.5 w-full">
+      <label className="block text-xs font-medium text-stone-600 dark:text-stone-300">
+        Chọn lịch hẹn
+      </label>
       <Listbox value={formData.appointmentId} onChange={(val) => setFormData({ ...formData, appointmentId: val })}>
         <div className="relative w-full">
-          <Listbox.Button className="border p-2 w-full text-left rounded-md flex items-center gap-3">
-            {formData.appointmentId ? (
-              <>
-                <div className="w-20 h-12 rounded-md outline outline-blue-400 flex items-center justify-center bg-gray-100">
-                  <svg
-                    className="w-8 h-8 text-blue-500"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
+          <Listbox.Button className="flex w-full items-center justify-between rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-left text-xs transition hover:border-stone-300 focus:border-[#1B4332] focus:outline-none dark:border-stone-700 dark:bg-stone-900">
+            {selectedAppt ? (
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1B4332]/10 text-[#1B4332] dark:bg-[#C5A059]/15 dark:text-[#C5A059] flex-shrink-0">
+                  <Calendar className="h-4 w-4" />
                 </div>
-                <div className="flex flex-col ml-5">
-                  <span className="font-semibold">
-                    {appointments.find((appt) => appt.id === formData.appointmentId)?.userId?.name || appointments.find((appt) => appt.id === formData.appointmentId)?.gustName}
-                  </span>
-                  <span>
-                    Thời gian:{" "}
-                    {new Date(
-                      appointments.find((appt) => appt.id === formData.appointmentId)?.appointmentDateTime || ""
-                    ).toLocaleString("vi-VN")}
-                  </span>
-                  <span>
-                    Dịch vụ:{" "}
-                    {appointments
-                      .find((appt) => appt.id === formData.appointmentId)?.serviceIds.map((s) => s.name)
-                      .join(", ") || "Không có dịch vụ"}
-                  </span>
-                  <span className="flex gap-2">Trạng thái: {appointments.find((appt) => appt.id === formData.appointmentId)?.status === "SCHEDULED" ? 
-                    <div>
-                    <span className="bg-green-500 text-white px-2 py-1 rounded-md">Đặt lịch</span>
-                  </div> : "Không đặt lịch"}</span>
+                <div className="min-w-0">
+                  <p className="font-medium text-stone-900 dark:text-stone-100 truncate">
+                    {selectedAppt.userId?.name || selectedAppt.gustName}
+                  </p>
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                    {new Date(selectedAppt.appointmentDateTime).toLocaleString("vi-VN", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}{" "}
+                    · {selectedAppt.serviceIds.map((s) => s.name).join(", ")}
+                  </p>
                 </div>
-              </>
+              </div>
             ) : (
-              "Chọn lịch hẹn"
+              <span className="text-stone-400 py-1.5">Chọn lịch hẹn...</span>
             )}
+            <ChevronDown className="h-4 w-4 text-stone-400 flex-shrink-0 ml-2" />
           </Listbox.Button>
-          <Listbox.Options className="absolute z-10 w-full border mt-1 bg-white max-h-60 overflow-y-auto rounded-md shadow-md">
-            <div className="p-2">
+
+          <Listbox.Options className="absolute z-20 mt-1.5 w-full rounded-lg border border-stone-200 bg-white max-h-64 overflow-y-auto shadow-lg dark:border-stone-700 dark:bg-stone-900">
+            <div className="sticky top-0 bg-white p-2 border-b border-stone-100 dark:bg-stone-900 dark:border-stone-800">
               <input
                 type="text"
                 placeholder="Tìm theo tên khách hàng..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-2 py-1 border rounded-md text-sm focus:outline-none focus:ring focus:ring-blue-300"
+                className="w-full px-2.5 py-1.5 border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] dark:border-stone-700 dark:bg-stone-800 dark:text-white"
               />
             </div>
             {filteredAppointments.length > 0 ? (
@@ -85,38 +74,33 @@ const AppointmentList: React.FC<AppointmentListProps> = ({
                 <Listbox.Option
                   key={appointment.id}
                   value={appointment.id}
-                  className="cursor-pointer flex items-center gap-2 px-2 py-2 hover:bg-gray-100"
+                  className="cursor-pointer px-3 py-2.5 hover:bg-stone-100 dark:hover:bg-stone-800"
                 >
-                  <div className="w-20 h-12 rounded-md outline outline-blue-400 flex items-center justify-center bg-gray-100">
-                    <svg
-                      className="w-8 h-8 text-blue-500"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      />
-                    </svg>
-                  </div>
-                  <div className="ml-5">
-                    <div className="font-semibold">{appointment.userId?.name || appointment.gustName}</div>
-                    <div className="text-sm text-gray-500">
-                      Thời gian: {new Date(appointment.appointmentDateTime).toLocaleString("vi-VN")}
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-md bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300 flex-shrink-0">
+                      <Calendar className="h-3.5 w-3.5" />
                     </div>
-                    <div className="text-sm text-gray-500 line-clamp-1">
-                      Dịch vụ: {appointment.serviceIds.map((s) => s.name).join(", ") || "Không có dịch vụ"}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-stone-900 dark:text-stone-100 truncate">
+                          {appointment.userId?.name || appointment.gustName}
+                        </p>
+                        <span className="text-[10px] font-medium text-[#1B4332] dark:text-[#C5A059] flex-shrink-0">
+                          {appointment.status === "SCHEDULED" ? "Chờ phục vụ" : appointment.status}
+                        </span>
+                      </div>
+                      <p className="text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                        {new Date(appointment.appointmentDateTime).toLocaleString("vi-VN")}
+                      </p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                        {appointment.serviceIds.map((s) => s.name).join(", ") || "Không có dịch vụ"}
+                      </p>
                     </div>
-                    <div className="text-sm text-gray-500">Trạng thái: {appointment.status === "SCHEDULED" ? "Đã đặt" : "Huy"}</div>
                   </div>
                 </Listbox.Option>
               ))
             ) : (
-              <div className="px-4 py-2 text-gray-400 text-sm">Không tìm thấy lịch hẹn nào.</div>
+              <div className="px-4 py-3 text-stone-400 text-xs text-center">Không tìm thấy lịch hẹn nào.</div>
             )}
           </Listbox.Options>
         </div>

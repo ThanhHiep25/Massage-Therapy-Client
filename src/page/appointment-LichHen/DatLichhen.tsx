@@ -9,6 +9,7 @@ import { motion } from 'framer-motion'
 import { CustomerDataFull } from "../../interface/CustomerData_interface";
 import { ServiceFull } from "../../interface/ServiceSPA_interface";
 import { AppointmentForm } from "../../interface/Appointment_interface";
+import { DEMO_MODE } from "../../mock/demoData";
 
 
 
@@ -43,12 +44,18 @@ const BookingPage = () => {
         const updateAvailableTimeSlots = () => {
             const allPossibleSlots = [
                 "08:00", "09:00", "10:00", "11:00",
-                "13:00", "14:00", "15:00", "16:00", "17:00"
+                "13:00", "14:00", "15:00", "16:00", "17:00",
+                ...(DEMO_MODE ? ["18:00", "19:00", "20:00"] : [])
             ];
 
             if (!appointmentDate) {
                 setAvailableTimeSlots([]);
                 if (timeSlot) setTimeSlot("");
+                return;
+            }
+
+            if (DEMO_MODE) {
+                setAvailableTimeSlots(allPossibleSlots);
                 return;
             }
 
@@ -183,225 +190,244 @@ const BookingPage = () => {
         }
     };
 
+    const totalSelectedPrice = services
+        .filter((s) => selectedServices.includes(s.id))
+        .reduce((sum, s) => sum + s.price, 0);
+
     return (
-        <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6 sm:p-6 sm:mb-4 mb-20 sm:mt-0 mt-10">
-            <h2 className="text-2xl font-semibold text-center">Đặt lịch hẹn</h2>
-
-            {/* Dropdown chọn khách hàng */}
-            <div>
-                <label className="block mb-1 font-medium">Khách hàng: <i className="text-gray-500">(Nếu khách vãng lai thì để trống!)</i></label>
-                <Listbox value={selectedCustomer} onChange={setSelectedCustomer}>
-                    <div className="relative rounded-xl ">
-                        <Listbox.Button className=" border rounded-xl p-4 text-left bg-white md:w-[50%] w-full dark:text-gray-800">
-                            {selectedCustomer ? <div className="flex items-center gap-3">
-                                <img src={selectedCustomer.imageUrl} alt="khong co" className="sm:h-20 sm:w-20 w-16 h-16 rounded-full object-cover outline outline-1 outline-gray-400" />
-                                <div className="">
-                                    <p className="text-gray-500 sm:text-[18px] text-[14px]">{selectedCustomer.name}</p>
-                                    <p className="text-gray-500 sm:text-[18px] text-[14px]">{selectedCustomer.email}</p>
-                                    {selectedCustomer.description === 'Đồng' && (
-                                        <p className="text-gray-400 sm:text-[18px] text-[14px]">Thành viên:
-                                            <span className='px-4 py-1 ml-2 sm:text-[18px] text-[14px] bg-orange-600 rounded-full text-white'>{selectedCustomer.description} 🥑</span>
-                                        </p>
-                                    )}
-                                    {selectedCustomer.description === 'Bạc' && (
-                                        <p className="text-gray-400">Hội viên:
-                                            <span className='px-4 py-1 ml-2 sm:text-[18px] text-[14px] bg-slate-400 rounded-full text-white'>{selectedCustomer.description} 🥑</span>
-                                        </p>
-                                    )}
-                                    {selectedCustomer.description === 'Vàng' && (
-                                        <p className="text-gray-400">Hội viên:
-                                            <span className='px-4 py-1 ml-2 sm:text-[18px] text-[14px] bg-yellow-400 rounded-full text-white'>{selectedCustomer.description} 🥑</span></p>
-                                    )}
-                                    {selectedCustomer.description === 'Kim Cương' && (
-                                        <p className="text-gray-400">Hội viên:
-                                            <span className='px-4 py-1 ml-2 sm:text-[18px] text-[14px] bg-emerald-400 rounded-full text-white'>{selectedCustomer.description} 🥑</span></p>
-                                    )}
-                                    {selectedCustomer.description === 'VIP' && (
-                                        <p className="text-gray-400">Hội viên:
-                                            <span className='px-4 py-1 ml-2 sm:text-[18px] text-[14px] bg-gradient-to-br from-purple-900 via-blue-900 to-black rounded-full text-white'>{selectedCustomer.description} 🥑</span></p>
-                                    )}
-                                    {selectedCustomer.description === 'VIP++' && (
-                                        <p className="text-gray-400">Hội viên:
-                                            <span className='px-4 py-1 ml-2 sm:text-[18px] text-[14px]
-                                           bg-gradient-to-br from-yellow-500 via-blue-500 to-black rounded-full text-white'>{selectedCustomer.description} 🥑</span>
-                                        </p>
-                                    )}
-                                </div>
-                            </div> : "Chọn khách hàng"}
-
-                        </Listbox.Button>
-                        <Transition as={Fragment} leave="transition ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
-                            <Listbox.Options className="absolute mt-1 max-h-60 overflow-auto md:w-[50%] bg-white border rounded shadow-lg z-10">
-                                <div className="p-2">
-                                    <input
-                                        type="text"
-                                        placeholder="Tìm nhân viên..."
-                                        value={searchCus}
-                                        onChange={(e) => setSearchCus(e.target.value)}
-                                        className="w-full px-2 py-2 border rounded-md text-sm focus:outline-none focus:ring focus:ring-blue-300"
-                                    />
-                                </div>
-                                {searchCustomer.map((cus) => (
-                                    <Listbox.Option key={cus.id} value={cus} className={({ active }) =>
-                                        `cursor-pointer select-none relative p-2 ${active ? "bg-blue-100" : ""}`
-                                    }>
-                                        {({ selected }) => (
-                                            <>
-
-                                                <div key={cus.id} className={`${selected ? "font-semibold" : ""} flex items-center gap-3 dark:text-black`}>
-                                                    <img src={cus.imageUrl} alt={cus.imageUrl} className="w-20 h-20 rounded-full object-cover outline outline-1 outline-gray-400" />
-                                                    <div className="">
-                                                        {cus.name}
-                                                        <p>{cus.email}</p>
-                                                        {cus.description === 'Đồng' && (
-                                                            <p className="text-gray-400">Thành viên:
-                                                                <span className='px-4 py-1 ml-2 bg-orange-600 rounded-full text-white'>{cus.description} 🥑</span>
-                                                            </p>
-                                                        )}
-                                                        {cus.description === 'Bạc' && (
-                                                            <p className="text-gray-400">Hội viên:
-                                                                <span className='px-4 py-1 ml-2 bg-slate-400 rounded-full text-white'>{cus.description} 🥑</span>
-                                                            </p>
-                                                        )}
-                                                        {cus.description === 'Vàng' && (
-                                                            <p className="text-gray-400">Hội viên:
-                                                                <span className='px-4 py-1 ml-2 bg-yellow-400 rounded-full text-white'>{cus.description} 🥑</span></p>
-                                                        )}
-                                                        {cus.description === 'Kim Cương' && (
-                                                            <p className="text-gray-400">Hội viên:
-                                                                <span className='px-4 py-1 ml-2 bg-emerald-400 rounded-full text-white'>{cus.description} 🥑</span></p>
-                                                        )}
-                                                        {cus.description === 'VIP' && (
-                                                            <p className="text-gray-400">Hội viên:
-                                                                <span className='px-4 py-1 ml-2 bg-gradient-to-br from-purple-900 via-blue-900 to-black rounded-full text-white'>{cus.description} 🥑</span></p>
-                                                        )}
-                                                        {cus.description === 'VIP++' && (
-                                                            <p className="text-gray-400">Hội viên:
-                                                                <span className='px-4 py-1 ml-2 bg-gradient-to-br from-yellow-500 via-blue-500 to-black rounded-full text-white'>{cus.description} 🥑</span>
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                                {selected && <CheckIcon className="w-4 h-4 text-blue-500 absolute right-2 top-2" />}
-                                            </>
-                                        )}
-                                    </Listbox.Option>
-                                ))}
-                            </Listbox.Options>
-                        </Transition>
-                    </div>
-                </Listbox>
+        <div className="w-full pb-16">
+            <div className="mb-6">
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+                    Đặt lịch hẹn
+                </h2>
+                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                    Chọn khách hàng, liệu trình và khung giờ phục vụ.
+                </p>
             </div>
 
-            {/* Danh sách dịch vụ */}
-            <div>
-                <label className="block mb-1 font-medium">Dịch vụ</label>
-                <div className="relative flex items-center  w-full md:justify-start justify-center p-2 dark:text-black">
-                    <input
-                        type="text"
-                        className="md:w-[50%] w-full p-4 pr-12 border border-gray-400 rounded-lg focus:outline-none focus:border-blue-500"
-                        placeholder="Tìm kiếm theo tên dịch vụ"
-                        value={searchSrv}
-                        onChange={(e) => setSearchSrv(e.target.value)}
-                    />
-
-                </div>
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 overflow-y-auto p-2 h-[410px] scroll-smooth dark:text-black">
-                    {filteredServices.map((service) => (
-                        <div key={service.id} className={`p-3 sm:h-[230px] rounded-lg ${selectedServices.includes(service.id) ? 'outline outline-blue-400 bg-blue-200/10 shadow-md' : 'bg-white'}`}>
-                            <div className="flex w-full items-center justify-end">
-                                <input
-                                    type="checkbox"
-                                    checked={selectedServices.includes(service.id)}
-                                    onChange={() => handleToggleService(service.id)}
-                                    className="w-5 h-5"
-                                />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                {/* Left 2/3: Customer & Services */}
+                <div className="lg:col-span-2 space-y-6">
+                    {/* Customer Select Card */}
+                    <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5">
+                        <label className="block text-sm font-semibold text-stone-900 dark:text-stone-100 mb-1">
+                            Khách hàng
+                        </label>
+                        <p className="text-xs text-stone-500 mb-3">
+                            Có thể để trống nếu là khách vãng lai đặt trực tiếp tại quầy.
+                        </p>
+                        <Listbox value={selectedCustomer} onChange={setSelectedCustomer}>
+                            <div className="relative">
+                                <Listbox.Button className="w-full rounded-lg border border-stone-200 bg-white px-4 py-3 text-left text-sm transition hover:border-stone-300 focus:border-[#1B4332] focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100">
+                                    {selectedCustomer ? (
+                                        <div className="flex items-center gap-3.5">
+                                            <img
+                                                src={selectedCustomer.imageUrl}
+                                                alt={selectedCustomer.name}
+                                                className="h-11 w-11 rounded-full object-cover border border-stone-200 dark:border-stone-700 flex-shrink-0"
+                                            />
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <p className="font-semibold text-stone-900 dark:text-stone-100 truncate">{selectedCustomer.name}</p>
+                                                    {selectedCustomer.description && (
+                                                        <span className="rounded-full border border-[#C5A059]/40 bg-[#C5A059]/10 px-2 py-0.5 text-[10px] font-medium text-[#9A7B3A] dark:text-[#C5A059]">
+                                                            {selectedCustomer.description}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
+                                                    {selectedCustomer.email} · {selectedCustomer.phone}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <span className="text-stone-400 text-xs">Chọn khách hàng (hoặc bỏ qua nếu khách vãng lai)...</span>
+                                    )}
+                                </Listbox.Button>
+                                <Transition as={Fragment} leave="transition ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
+                                    <Listbox.Options className="absolute mt-1.5 max-h-64 overflow-auto w-full bg-white border border-stone-200 rounded-lg shadow-lg z-20 dark:bg-stone-900 dark:border-stone-700">
+                                        <div className="sticky top-0 bg-white p-2 border-b border-stone-100 dark:bg-stone-900 dark:border-stone-800">
+                                            <input
+                                                type="text"
+                                                placeholder="Tìm khách hàng theo tên..."
+                                                value={searchCus}
+                                                onChange={(e) => setSearchCus(e.target.value)}
+                                                className="w-full px-3 py-1.5 border border-stone-200 rounded-md text-xs focus:outline-none focus:border-[#1B4332] dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                                            />
+                                        </div>
+                                        {searchCustomer.map((cus) => (
+                                            <Listbox.Option
+                                                key={cus.id}
+                                                value={cus}
+                                                className={({ active }) =>
+                                                    `cursor-pointer select-none relative px-3.5 py-2.5 ${active ? "bg-stone-100 dark:bg-stone-800" : ""}`
+                                                }
+                                            >
+                                                {({ selected }) => (
+                                                    <div className="flex items-center gap-3 pr-6">
+                                                        <img src={cus.imageUrl} alt={cus.name} className="w-9 h-9 rounded-full object-cover border border-stone-200 dark:border-stone-700 flex-shrink-0" />
+                                                        <div className="min-w-0 flex-1">
+                                                            <p className={`text-xs text-stone-900 dark:text-stone-100 truncate ${selected ? "font-semibold" : "font-medium"}`}>
+                                                                {cus.name}
+                                                            </p>
+                                                            <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                                                                {cus.email} · {cus.description}
+                                                            </p>
+                                                        </div>
+                                                        {selected && <CheckIcon className="w-4 h-4 text-[#1B4332] dark:text-[#C5A059] absolute right-3" />}
+                                                    </div>
+                                                )}
+                                            </Listbox.Option>
+                                        ))}
+                                    </Listbox.Options>
+                                </Transition>
                             </div>
+                        </Listbox>
+                    </div>
 
-                            <div className="flex lg:flex-row flex-col gap-3">
-                                <img src={service.images[0]} alt="khong co anh" className={`sm:h-[150px] sm:w-[220px] h-[80px] w-[220px] object-cover rounded-xl mt-2`} />
-                                <div className="sm:text-justify p-1 ">
-                                    <p className="font-semibold sm:text-lg text-sm">{service.name} </p>
-                                    <p className="sm:text-[14px] text-sm">Giá: {service.price.toLocaleString()}đ</p>
-                                    <p className="sm:text-[14px] text-sm">Loại dịch vụ: {service.serviceType}</p>
-                                    <p className="sm:text-[14px] text-sm">Thời gian thực hiện: {service.duration} phút</p>
-                                    <p className="hidden sm:text-[14px] text-sm sm:line-clamp-2">Mô tả: {service.description}</p>
-                                </div>
+                    {/* Services Selection Card */}
+                    <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                            <div>
+                                <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                                    Chọn liệu trình dịch vụ
+                                </h3>
+                                <p className="text-xs text-stone-500">Đã chọn {selectedServices.length} dịch vụ</p>
                             </div>
-
+                            <input
+                                type="text"
+                                className="w-full sm:w-64 px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-xs focus:outline-none focus:border-[#1B4332] bg-stone-50 dark:bg-stone-900 text-stone-900 dark:text-white"
+                                placeholder="Tìm theo tên dịch vụ..."
+                                value={searchSrv}
+                                onChange={(e) => setSearchSrv(e.target.value)}
+                            />
                         </div>
 
-                    ))}
-
-
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[460px] overflow-y-auto pr-1">
+                            {filteredServices.map((service) => {
+                                const isChecked = selectedServices.includes(service.id);
+                                return (
+                                    <div
+                                        key={service.id}
+                                        onClick={() => handleToggleService(service.id)}
+                                        className={`cursor-pointer rounded-xl border p-3 transition flex gap-3 ${
+                                            isChecked
+                                                ? 'border-[#1B4332] bg-[#1B4332]/5 dark:border-[#C5A059] dark:bg-[#C5A059]/10'
+                                                : 'border-stone-200/80 bg-white hover:border-stone-300 dark:border-stone-800 dark:bg-stone-900/50'
+                                        }`}
+                                    >
+                                        <img
+                                            src={service.images[0]}
+                                            alt={service.name}
+                                            className="h-20 w-24 rounded-lg object-cover flex-shrink-0"
+                                        />
+                                        <div className="min-w-0 flex-1 flex flex-col justify-between">
+                                            <div>
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 line-clamp-2">
+                                                        {service.name}
+                                                    </p>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isChecked}
+                                                        onChange={() => {}}
+                                                        className="mt-0.5 h-4 w-4 accent-[#1B4332] flex-shrink-0"
+                                                    />
+                                                </div>
+                                                <p className="mt-1 text-[11px] text-stone-500">
+                                                    {service.serviceType} · {service.duration} phút
+                                                </p>
+                                            </div>
+                                            <p className="text-xs font-semibold tabular-nums text-[#1B4332] dark:text-[#C5A059]">
+                                                {service.price.toLocaleString("vi-VN")} ₫
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div>
-                <label className="block mb-1 font-medium">Ngày hẹn</label>
-                <input
-                    type="date"
-                    value={appointmentDate}
-                    onChange={(e) => setAppointmentDate(e.target.value)}
-                    className="border p-2 rounded-xl w-full md:w-1/2 dark:text-black"
-                    min={new Date().toISOString().split("T")[0]} // Chặn chọn ngày quá khứ
-                />
-            </div>
-            <div>
-                <label className="block mb-1 font-medium">Khung giờ: <i className="text-gray-500">(Vui lòng chọn ngày hẹn trước)</i></label>
-                <div className="grid grid-cols-3 gap-2 w-full md:w-2/3">
-                    {availableTimeSlots.map((slot) => (
+                {/* Right 1/3: Booking Summary & Date/Time */}
+                <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5 space-y-5 lg:sticky lg:top-4">
+                    <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 pb-3 border-b border-stone-100 dark:border-stone-800">
+                        Chi tiết lịch hẹn
+                    </h3>
+
+                    <div>
+                        <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                            Ngày hẹn
+                        </label>
+                        <input
+                            type="date"
+                            value={appointmentDate}
+                            onChange={(e) => setAppointmentDate(e.target.value)}
+                            min={DEMO_MODE ? undefined : new Date().toISOString().split("T")[0]}
+                            className="w-full rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-xs text-stone-900 focus:border-[#1B4332] focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                            Khung giờ {!appointmentDate && <span className="text-stone-400 font-normal">(Chọn ngày trước)</span>}
+                        </label>
+                        <div className="grid grid-cols-3 gap-2">
+                            {availableTimeSlots.map((slot) => (
+                                <button
+                                    key={slot}
+                                    type="button"
+                                    onClick={() => setTimeSlot(slot)}
+                                    disabled={!appointmentDate}
+                                    className={`py-2 px-2 border rounded-lg text-xs font-medium tabular-nums transition ${
+                                        timeSlot === slot
+                                            ? "border-[#1B4332] bg-[#1B4332] text-[#FAF8F5]"
+                                            : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+                                    } ${!appointmentDate ? "opacity-45 cursor-not-allowed" : ""}`}
+                                >
+                                    {slot}
+                                </button>
+                            ))}
+                        </div>
+                        {appointmentDate && availableTimeSlots.length === 0 && (
+                            <p className="mt-2 text-xs text-rose-500">
+                                Khung giờ ngày hôm nay đã hết. Vui lòng chọn ngày hẹn khác.
+                            </p>
+                        )}
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                            Ghi chú <span className="text-stone-400 font-normal">(dị ứng, yêu cầu phòng...)</span>
+                        </label>
+                        <textarea
+                            className="w-full rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-xs text-stone-900 focus:border-[#1B4332] focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                            rows={3}
+                            placeholder="Nhập ghi chú nếu có..."
+                        />
+                    </div>
+
+                    <div className="border-t border-stone-100 pt-4 dark:border-stone-800 space-y-4">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs text-stone-500">Tổng thanh toán dự kiến</span>
+                            <span className="text-lg font-semibold tabular-nums text-[#1B4332] dark:text-[#C5A059]">
+                                {totalSelectedPrice.toLocaleString("vi-VN")} ₫
+                            </span>
+                        </div>
+
                         <button
-                            key={slot}
-                            onClick={() => setTimeSlot(slot)}
-                            className={`py-2 px-4 border rounded-lg text-sm
-                                ${timeSlot === slot ? "bg-blue-600 text-white" : "bg-white text-gray-800"}
-                                ${!appointmentDate ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-100"}
-                            `}
-                            disabled={!appointmentDate}
+                            type="button"
+                            onClick={handleSubmit}
+                            className="w-full rounded-lg bg-[#1B4332] px-4 py-2.5 text-[13px] font-medium text-[#FAF8F5] transition hover:bg-[#143326]"
                         >
-                            {slot}
+                            Đặt lịch hẹn
                         </button>
-                    ))}
-
-                    {
-                        availableTimeSlots.length === 0 && (
-                            <p className="text-red-400 ">（￣︶￣）↗ Khung giờ ngày hôm nay đã hết. Vui lòng chọn ngày hẹn khác.</p>
-                        )
-                    }
+                    </div>
                 </div>
             </div>
-
-
-
-
-            {/* Ghi chú */}
-            <div>
-                <label className="block mb-1 font-medium">Ghi chú: <i className="text-gray-500">(Lưu ý bạn có thể thêm ghi chú với dịch vụ, dị ứng với các thành phần nào,...)</i></label>
-                <textarea
-                    className="w-full border rounded p-2 dark:text-black"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    rows={3}
-                />
-            </div>
-            <div className="font-semibold mt-2 text-right sm:text-[24px] text-[16px] text-blue-500">
-                Tổng tiền: {services
-                    .filter((s) => selectedServices.includes(s.id))
-                    .reduce((sum, s) => sum + s.price, 0)
-                    .toLocaleString()}đ
-            </div>
-
-
-            {/* Nút đặt lịch */}
-            <button onClick={handleSubmit} className="w-full sm:text-lg text-sm bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
-                Đặt lịch
-            </button>
-        </motion.div>
+        </div>
     );
 };
 

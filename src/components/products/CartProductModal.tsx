@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { ProductResponse } from '../../interface/Products_interface';
-import { ShoppingBag } from 'lucide-react';
 
 interface CartProductModalProps {
     product: ProductResponse | null;
@@ -9,7 +9,7 @@ interface CartProductModalProps {
 
 const CartProductModal: React.FC<CartProductModalProps> = ({ product, onClose }) => {
     const [quantity, setQuantity] = useState(1);
-    const [error, setError] = useState<string | null>(null); // Thông báo lỗi
+    const [error, setError] = useState<string | null>(null);
 
     if (!product) {
         return null;
@@ -22,123 +22,130 @@ const CartProductModal: React.FC<CartProductModalProps> = ({ product, onClose })
         }
 
         const orderItem = {
-            ...product, // Lưu toàn bộ thông tin sản phẩm
-            quantity,   // Thêm số lượng
+            ...product,
+            quantity,
         };
 
-        // Lấy danh sách orderItems từ localStorage
         const existingOrders = JSON.parse(localStorage.getItem('orderItems') || '[]');
+        const existingIndex: number = existingOrders.findIndex(
+            (item: ProductResponse & { quantity: number }) => item.id === product.id
+        );
 
-        // Kiểm tra xem sản phẩm đã tồn tại trong giỏ hàng chưa
-        const existingIndex: number = existingOrders.findIndex((item: ProductResponse & { quantity: number }) => item.id === product.id);
         if (existingIndex !== -1) {
-            // Nếu sản phẩm đã tồn tại, cập nhật số lượng
             existingOrders[existingIndex].quantity += quantity;
         } else {
-            // Nếu sản phẩm chưa tồn tại, thêm sản phẩm mới
             existingOrders.push(orderItem);
         }
 
-        // Lưu lại vào localStorage
         localStorage.setItem('orderItems', JSON.stringify(existingOrders));
-
         alert('Sản phẩm đã được thêm vào giỏ hàng!');
-        onClose(); // Đóng modal
+        onClose();
     };
 
     const handleIncrease = () => {
         if (quantity < product.quantity) {
             setQuantity((prev) => prev + 1);
-            setError(null); // Xóa thông báo lỗi nếu số lượng hợp lệ
+            setError(null);
         } else {
-            setError(`Số lượng đặt không được vượt quá số lượng trong kho ${product.quantity}.`);
+            setError(`Số lượng đặt không được vượt quá tồn kho (${product.quantity}).`);
         }
     };
 
     const handleDecrease = () => {
         if (quantity > 1) {
             setQuantity((prev) => prev - 1);
-            setError(null); // Xóa thông báo lỗi nếu số lượng hợp lệ
+            setError(null);
         }
     };
 
     const totalPrice = product.price * quantity;
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-            <div className="relative bg-white rounded-lg shadow-lg p-6 w-full sm:max-w-lg max-w-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+            <div className="relative w-full max-w-md rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] text-stone-900 dark:text-stone-100 shadow-2xl overflow-hidden">
                 {/* Header */}
-                <div className="flex justify-between items-center border-b pb-4 mb-4">
-                    <h2 className="text-2xl font-semibold text-gray-800">Đặt hàng</h2>
+                <div className="flex items-center justify-between border-b border-stone-200/80 dark:border-stone-800 px-6 py-4">
+                    <h2 className="text-lg font-semibold tracking-tight">Thêm vào giỏ hàng</h2>
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="text-gray-500 hover:text-red-500 transition duration-200"
+                        className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200 transition-colors"
+                        aria-label="Đóng"
                     >
-                        ✕
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
 
-                {/* Product Info */}
-                <div className="flex flex-col items-center mb-6 ">
-                    <img
-                        src={product.imageUrl}
-                        alt={product.nameProduct}
-                        className="w-40 h-40 object-cover rounded-md shadow-md mb-4"
-                    />
-                    <h3 className="sm:text-[24px] text-lg font-semibold text-gray-700">{product.nameProduct}</h3>
-                    <div className="w-full sm:text-lg text-sm">
-                        <p className="text-blue-500 mt-2">
-                            Giá: {product.price.toLocaleString()} VNĐ
-                        </p>
+                {/* Body */}
+                <div className="p-6 space-y-5">
+                    <div className="flex items-center gap-4">
+                        <img
+                            src={product.imageUrl}
+                            alt={product.nameProduct}
+                            className="h-20 w-20 shrink-0 rounded-xl object-cover border border-stone-200/80 dark:border-stone-800"
+                        />
+                        <div className="min-w-0">
+                            <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100 truncate">
+                                {product.nameProduct}
+                            </h3>
+                            <p className="mt-1 text-sm font-mono font-semibold text-[#1B4332] dark:text-[#C5A059] tabular-nums">
+                                {product.price.toLocaleString('vi-VN')} ₫
+                            </p>
+                            <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                                Tồn kho: <span className="font-mono">{product.quantity}</span>
+                            </p>
+                        </div>
                     </div>
-                </div>
 
-                {/* Quantity Selector */}
-                <div className="mb-4 flex flex-col gap-2 ">
-                    <div className="flex items-center gap-4 sm:text-lg text-sm">
-                        <label className="block text-gray-700  mb-2">Số lượng:</label>
-                        <div className="flex items-center justify-center gap-4">
+                    <div className="flex items-center justify-between rounded-xl border border-stone-200/80 dark:border-stone-800 bg-[#FAF8F5] dark:bg-[#0F1412] px-4 py-3">
+                        <span className="text-sm font-medium text-stone-700 dark:text-stone-300">Số lượng</span>
+                        <div className="flex items-center gap-3">
                             <button
                                 type="button"
                                 onClick={handleDecrease}
-                                className="bg-gray-200 hover:bg-gray-300 text-gray-700 sm:px-4 sm:py-2 px-2 py-1  rounded-lg transition duration-200"
+                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#141B18] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
                             >
-                                -
+                                <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span className="">{quantity}</span>
+                            <span className="w-8 text-center font-mono text-sm font-semibold tabular-nums">
+                                {quantity}
+                            </span>
                             <button
                                 type="button"
                                 onClick={handleIncrease}
-                                className="bg-gray-200 hover:bg-gray-300 text-gray-700 sm:px-4 sm:py-2 px-2 py-1 rounded-lg transition duration-200"
+                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#141B18] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
                             >
-                                +
+                                <Plus className="h-3.5 w-3.5" />
                             </button>
                         </div>
                     </div>
-                    {error && <p className="text-red-500 text-sm">{error}</p>}
+
+                    {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+
+                    <div className="flex items-center justify-between border-t border-stone-200/80 dark:border-stone-800 pt-4">
+                        <span className="text-sm text-stone-500 dark:text-stone-400">Thành tiền</span>
+                        <span className="text-lg font-mono font-semibold text-[#1B4332] dark:text-[#C5A059] tabular-nums">
+                            {totalPrice.toLocaleString('vi-VN')} ₫
+                        </span>
+                    </div>
                 </div>
 
-                <div className="mb-10">
-                    <p className="text-green-500 sm:text-lg text-sm">
-                        Tổng tiền: {totalPrice.toLocaleString()} VNĐ
-                    </p>
-                </div>
-
-                {/* Buttons */}
-                <div className="flex justify-between items-center text-sm">
-                    <button
-                        type="button"
-                        onClick={handleOrder}
-                        className="flex items-center gap-2 bg-green-400 hover:bg-green-500 text-white px-6 py-3 rounded-lg shadow-md transition duration-200"
-                    >
-                        <ShoppingBag /> Thêm vào giỏ hàng
-                    </button>
+                {/* Footer */}
+                <div className="flex items-center justify-end gap-2.5 border-t border-stone-200/80 dark:border-stone-800 px-6 py-3.5 bg-[#FAF8F5]/60 dark:bg-[#0F1412]/60">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="bg-gray-400/80 hover:bg-red-500 text-white px-6 py-3 rounded-lg shadow-md transition duration-200"
+                        className="rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#141B18] px-4 py-2 text-[13px] font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
                     >
                         Hủy
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleOrder}
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#1B4332] hover:bg-[#143326] px-4 py-2 text-[13px] font-medium text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] transition-colors"
+                    >
+                        <ShoppingBag className="h-4 w-4" />
+                        Thêm vào giỏ
                     </button>
                 </div>
             </div>

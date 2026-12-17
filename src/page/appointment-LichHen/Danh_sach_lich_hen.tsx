@@ -20,6 +20,7 @@ const AppoinmentList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [appointment, setAppointment] = useState<AppointmentResponse[]>([]);
   const [selectedAppointment, setSelectedAppointment] = useState<AppointmentResponse | null>(null);
+  const [activeTab, setActiveTab] = useState<"MEMBER" | "GUEST">("MEMBER");
   const [openModal, setOpenModal] = useState(false);
   const [openPaymentModal, setopenPaymentModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -174,85 +175,123 @@ const AppoinmentList: React.FC = () => {
 
 
   if (loading) {
-    return <div className="flex flex-col items-center justify-center h-[70vh] gap-y-4">
-      <div className="relative h-[100px] w-[100px]">
-        <div className="animate-spin rounded-full h-[90px] w-[90px] border-t-2 border-l-2 border-teal-400 absolute"></div>
-        <div className="animate-spin rounded-full h-[80px] w-[80px] border-t-2 border-r-2 border-purple-400 absolute top-1 left-1"></div>
-        <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-green-400 absolute top-2 left-2"></div>
-        <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-blue-400 absolute top-2 left-2"></div>
-        <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-red-400 absolute top-2 left-2"></div>
+    return (
+      <div className="flex flex-col items-center justify-center h-[70vh] gap-y-3">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-stone-200 border-t-[#1B4332] dark:border-stone-700 dark:border-t-[#C5A059]" />
+        <span className="text-xs font-medium tracking-wide text-stone-500 dark:text-stone-400">
+          Đang tải danh sách lịch hẹn...
+        </span>
       </div>
-      <div className="flex items-center">
-        <FaLeaf className="animate-bounce text-green-400 text-xl mr-2" />
-        <span className="text-gray-600 text-sm">Đang thư giãn và tải dữ liệu...</span>
-      </div>
-    </div>;
+    );
   }
 
 
+  const totalAll = appointment.length;
+  const scheduledTotal = appointment.filter((a) => a.status === "SCHEDULED").length;
+  const paidTotal = appointment.filter((a) => a.status === "PAID" || a.status === "COMPLETED").length;
+  const cancelledTotal = appointment.filter((a) => a.status === "CANCELLED").length;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="sm:p-4 sm:mb-6 mb-20 sm:mt-0 mt-10 dark:text-black"
-    >
+    <div className="w-full pb-16 space-y-6">
       <ToastContainer />
-      <h2 className="sm:text-2xl text-lg font-bold mb-4 dark:text-white">Danh sách lịch hẹn 🍃</h2>
-      <div className="flex items-center justify-end mb-3">
-        <button className="flex items-center justify-center sm:gap-2 gap-1 bg-green-500 hover:bg-green-600 text-white sm:p-2 p-1 rounded-lg sm:w-[150px] w-[120px]"
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+          Danh sách lịch hẹn
+        </h2>
+        <button
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-[13px] font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-[#141B18] dark:text-stone-200 dark:hover:bg-stone-800"
           onClick={exportExcel}
         >
-          <FaFileExcel size={20} /> Xuất excel
+          <FaFileExcel size={15} className="text-[#1B4332] dark:text-[#C5A059]" />
+          <span>Xuất Excel</span>
         </button>
       </div>
-      {/* Anonymous Appointments */}
-      <details>
-        <summary className="sm:text-[20px] text-[14px] text-gray-600 mb-4 bg-white p-3 rounded-lg outline outline-2 outline-gray-300 shadow-lg cursor-pointer">
-          Khách hàng ẩn danh
-        </summary>
-        <AppointmentFilters
-          searchTerm={searchItemAmonyus}
-          setSearchTerm={setSearchItemAmonyus}
-          statusFilter={statusFilterAmonyus}
-          setStatusFilter={setStatusFilterAmonyus}
-        />
-        <AnonymousAppointmentList
-          //appointments={paginatedAppointmentAmonyus.map(appt => ({ ...appt, isNew: (lastFetchedTime - new Date(appt.createdAt).getTime()) / 1000 < NEW_THRESHOLD_SECONDS }))}
-          appointments={fillteredAppointmentAmonyus}
-          statusMap={statusMap}
-          handleOpenModal={handleOpenModal}
-          handleOpenPaymentModal={handleOpenPaymentModal}
-          handleDeleted={handleDeleted}
-          currentPage={currentPageAmonyus}
-          pageSize={pageSize}
-          handlePageChange={handlePageChangeAmonyus}
-        />
-      </details>
 
-      {/* Registered Appointments */}
-      <details open className="mt-10">
-        <summary className="sm:text-[20px] text-[14px] text-gray-600 mb-4 bg-white p-3 rounded-lg outline outline-2 outline-gray-300 shadow-lg cursor-pointer">
-          Danh sách lịch hẹn
-        </summary>
-        <AppointmentFilters
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
-        />
-        <AppointmentList
-          // appointments={paginatedAppointment.map(appt => ({ ...appt, isNew: (lastFetchedTime - new Date(appt.createdAt).getTime()) / 1000 < NEW_THRESHOLD_SECONDS }))}
-          appointments={filteredAppointment}
-          statusMap={statusMap}
-          handleOpenModal={handleOpenModal}
-          handleOpenPaymentModal={handleOpenPaymentModal}
-          handleDeleted={handleDeleted}
-          currentPage={currentPage}
-          pageSize={pageSize}
-          handlePageChange={handlePageChange}
-        />
-      </details>
+      {/* Quick Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+          <p className="text-[11px] uppercase tracking-wider text-stone-500">Tổng lịch hẹn</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-stone-900 dark:text-stone-50">{totalAll}</p>
+        </div>
+        <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+          <p className="text-[11px] uppercase tracking-wider text-stone-500">Chờ phục vụ</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-amber-600 dark:text-amber-400">{scheduledTotal}</p>
+        </div>
+        <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+          <p className="text-[11px] uppercase tracking-wider text-stone-500">Hoàn thành / Thanh toán</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-[#1B4332] dark:text-[#C5A059]">{paidTotal}</p>
+        </div>
+        <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+          <p className="text-[11px] uppercase tracking-wider text-stone-500">Đã hủy</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">{cancelledTotal}</p>
+        </div>
+      </div>
+
+      {/* Tab Switcher */}
+      <div className="inline-flex rounded-lg border border-stone-200 bg-white p-1 dark:border-stone-800 dark:bg-[#141B18]">
+        <button
+          type="button"
+          onClick={() => setActiveTab("MEMBER")}
+          className={`rounded-md px-4 py-2 text-xs font-medium transition ${
+            activeTab === "MEMBER"
+              ? "bg-[#1B4332] text-[#FAF8F5]"
+              : "text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+          }`}
+        >
+          Khách hàng thành viên ({filteredAppointment.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("GUEST")}
+          className={`rounded-md px-4 py-2 text-xs font-medium transition ${
+            activeTab === "GUEST"
+              ? "bg-[#1B4332] text-[#FAF8F5]"
+              : "text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+          }`}
+        >
+          Khách hàng vãng lai ({fillteredAppointmentAmonyus.length})
+        </button>
+      </div>
+
+      {activeTab === "MEMBER" ? (
+        <div>
+          <AppointmentFilters
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+          />
+          <AppointmentList
+            appointments={filteredAppointment}
+            statusMap={statusMap}
+            handleOpenModal={handleOpenModal}
+            handleOpenPaymentModal={handleOpenPaymentModal}
+            handleDeleted={handleDeleted}
+            currentPage={currentPage}
+            pageSize={pageSize}
+            handlePageChange={handlePageChange}
+          />
+        </div>
+      ) : (
+        <div>
+          <AppointmentFilters
+            searchTerm={searchItemAmonyus}
+            setSearchTerm={setSearchItemAmonyus}
+            statusFilter={statusFilterAmonyus}
+            setStatusFilter={setStatusFilterAmonyus}
+          />
+          <AnonymousAppointmentList
+            appointments={fillteredAppointmentAmonyus}
+            statusMap={statusMap}
+            handleOpenModal={handleOpenModal}
+            handleOpenPaymentModal={handleOpenPaymentModal}
+            handleDeleted={handleDeleted}
+            currentPage={currentPageAmonyus}
+            pageSize={pageSize}
+            handlePageChange={handlePageChangeAmonyus}
+          />
+        </div>
+      )}
 
       <AppointmentDetailModal
         open={openModal}
@@ -269,7 +308,7 @@ const AppoinmentList: React.FC = () => {
         handleUpdateAppointmentPaidStatus={handleUpdateAppointmentPaidStatus}
       />
 
-    </motion.div>
+    </div>
   );
 };
 

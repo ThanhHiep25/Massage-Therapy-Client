@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { Sun, Moon, ChevronLeft } from "lucide-react"; // Icon từ lucide-react (có thể đổi sang MUI)
+import { Sun, Moon, ChevronLeft } from "lucide-react";
 
 const SettingsDetail: React.FC = () => {
   const [theme, setTheme] = useState<"light" | "dark">(
     localStorage.getItem("theme") === "dark" ? "dark" : "light"
   );
 
-  // Khi theme thay đổi -> cập nhật class của <html> và lưu vào localStorage
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -17,57 +16,70 @@ const SettingsDetail: React.FC = () => {
   }, [theme]);
 
   return (
-    <div className="relative flex flex-col items-center justify-center  bg-white dark:bg-gray-800 p-9" style={
-      {
-        borderRadius: '10px',
-        height: '100vh',
-        boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)',
-      }
-    }>
-      <p className="absolute top-10 left-5 cursor-pointer w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-600 hover:bg-slate-300/80 flex items-center justify-center">
-        <ChevronLeft onClick={() => window.history.back()} />
-      </p>
-      <h1 className="font-semibold sm:text-4xl text-2xl text-gray-900 dark:text-white border-b pb-2 w-full text-center">
-        Cài đặt
-      </h1>
+    <div className="min-h-screen w-full bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-900 dark:text-stone-100 px-4 py-8 flex items-center justify-center">
+      <div className="w-full max-w-xl space-y-4">
+        <button
+          type="button"
+          onClick={() => window.history.back()}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] px-3 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          Quay lại
+        </button>
 
-      <div className="sm:w-3/4 w-full mt-5 space-y-6 p-4 border rounded-lg shadow-md">
-        {/* Ngôn ngữ */}
-        <div>
-          <p className="sm:text-lg text-sm font-medium text-gray-700 dark:text-gray-200">Ngôn ngữ</p>
-          <select
-            className="border-2 sm:text-lg text-sm border-gray-300 rounded-md w-full p-2 mt-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200"
-          >
-            <option value="vi">Tiếng Việt</option>
-            <option value="en">English</option>
-          </select>
-        </div>
+        <div className="rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="border-b border-stone-200/80 dark:border-stone-800 pb-4">
+            <h1 className="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+              Cài đặt hệ thống
+            </h1>
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              Tùy chỉnh ngôn ngữ hiển thị và giao diện sáng / tối
+            </p>
+          </div>
 
-        {/* Chế độ */}
-        <div>
-          <p className="sm:text-lg text-sm font-medium text-gray-700 dark:text-gray-200 mb-3">Chế độ</p>
-          <div className="flex items-center gap-4">
-            <button
-              className={`flex items-center gap-2 p-2 rounded-lg sm:text-lg text-sm transition ${theme === "light"
-                  ? "bg-blue-500 text-white shadow-md"
-                  : "bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
-                }`}
-              onClick={() => setTheme("light")}
-            >
-              <Sun className="sm:w-5 sm:h-5 w-4 h-4" />
-              Light
-            </button>
+          <div className="space-y-5">
+            <div>
+              <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-2">
+                Ngôn ngữ
+              </label>
+              <select className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm text-stone-800 dark:text-stone-100 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none">
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">English</option>
+              </select>
+            </div>
 
-            <button
-              className={`flex items-center gap-2 p-2 rounded-lg sm:text-lg text-sm transition ${theme === "dark"
-                  ? "bg-blue-500 text-white shadow-md"
-                  : "bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
-                }`}
-              onClick={() => setTheme("dark")}
-            >
-              <Moon className="sm:w-5 sm:h-5 w-4 h-4" />
-              Dark
-            </button>
+            <div>
+              <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-2">
+                Giao diện
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
+                    theme === "light"
+                      ? "border-[#1B4332] bg-[#1B4332] text-[#FAF8F5] dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#0F1412]"
+                      : "border-stone-200 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                  }`}
+                  onClick={() => setTheme("light")}
+                >
+                  <Sun className="h-4 w-4" />
+                  Sáng (Light)
+                </button>
+
+                <button
+                  type="button"
+                  className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
+                    theme === "dark"
+                      ? "border-[#1B4332] bg-[#1B4332] text-[#FAF8F5] dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#0F1412]"
+                      : "border-stone-200 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                  }`}
+                  onClick={() => setTheme("dark")}
+                >
+                  <Moon className="h-4 w-4" />
+                  Tối (Dark)
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

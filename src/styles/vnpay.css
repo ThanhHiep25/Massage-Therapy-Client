@@ -11,7 +11,7 @@
     background: linear-gradient(135deg, #d9e7ff, #f0f8ff, #e6f7ff);
     border-radius: 10px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Geist", system-ui, sans-serif;
 }
 
 /* Input và label */
@@ -129,7 +129,7 @@
         background-color: #fff;
         border-radius: 10px;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-family: "Geist", system-ui, sans-serif;
     }
     
     /* Input và label */

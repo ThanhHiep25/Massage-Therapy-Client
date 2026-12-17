@@ -157,97 +157,188 @@ const AddService: React.FC = () => {
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}
-      className="w-full p-10 bg-white rounded-lg shadow-md sm:mt-0 mt-10 sm:mb-4 mb-20 dark:bg-gray-800 dark:text-black">
+    <div className="w-full pb-16">
       <ToastContainer />
-      <div className="mt-2 mb-6">
-        <label className="block text-gray-700 dark:text-white text-sm font-bold">Thêm danh mục mới
-          <i className="ml-1 text-gray-400 font-normal" >(Không ảnh hưởng đến việc thêm dịch vụ mới.)</i></label>
-        <input
-          type="text"
-          className="sm:w-[30%] w-full p-3 border rounded"
-          name="categoryName"
-          value={categoryName}
-          onChange={(e) => {
-            setCategoryName(e.target.value);
-          }}
-        />
-        <button
-          type="button"
-          className="inline-flex items-center mt-2 px-4 py-2 sm:ml-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-all duration-300"
-          onClick={() => {
-            handleCreateCategory();
-          }}
-        >
-          Thêm
-        </button>
 
+      <div className="mb-6">
+        <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+          Thêm dịch vụ Spa mới
+        </h2>
+        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+          Thiết lập liệu trình, giá dịch vụ, thời lượng và các bước thực hiện.
+        </p>
       </div>
-      <p className="sm:text-2xl text-lg font-bold mb-4 text-gray-800 dark:text-white">Thêm Dịch Vụ Massage Mới ✨</p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-10">
-        <div className="sm:grid sm:grid-cols-2 sm:gap-4 flex flex-col gap-y-2">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        {/* Left 2/3: Main Service Form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="lg:col-span-2 rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-6 space-y-6"
+        >
           <div>
-            <label className="block text-gray-700 dark:text-white sm:text-sm text-[14px] font-bold">Tên dịch vụ</label>
-            <input className="w-full p-3 border rounded sm:text-sm text-[14px]" placeholder="Tên dịch vụ" {...register("name")} required />
-          </div>
-          <div>
-            <label className="block text-gray-700 dark:text-white sm:text-sm text-[14px] font-bold">Loại dịch vụ</label>
-            <input className="w-full p-3 border rounded sm:text-sm text-[14px]" placeholder="Loại dịch vụ" {...register("serviceType")} required />
-          </div>
-        </div>
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 pb-3 border-b border-stone-100 dark:border-stone-800">
+              Thông tin liệu trình
+            </h3>
 
-        <div className="sm:grid sm:grid-sm:cols-2 sm:gap-4 flex flex-col gap-y-2">
-          <div>
-            <label className="block text-gray-700 dark:text-white sm:text-sm text-[14px] font-bold">Giá dịch vụ (VND)</label>
-            <input className="w-full p-3 border rounded sm:text-sm text-[14px]" type="text" placeholder="Giá (VND)" {...register("price")} required />
-          </div>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                  Tên dịch vụ
+                </label>
+                <input
+                  className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                  placeholder="Massage Đá Nóng..."
+                  {...register("name")}
+                  required
+                />
+              </div>
 
-          <div>
-            <label className="block text-gray-700 dark:text-white dark:text-white sm:text-sm text-[14px] font-bold">
-              Thời gian thực hiện (phút)
-            </label>
-            <select
-              className="w-full p-3 border rounded dark:text-white overflow-auto sm:text-sm text-[14px]"
-              {...register("duration")}
-              required
-            >
-              <option value="">Chọn thời gian</option>
-              {Array.from({ length: (120 - 30) / 5 + 1 }, (_, index) => {
-                const value = 30 + index * 5;
-                return (
-                  <option key={value} value={value}>
-                    {value} phút
+              <div>
+                <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                  Loại dịch vụ
+                </label>
+                <input
+                  className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                  placeholder="Thư giãn / Trị liệu..."
+                  {...register("serviceType")}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                  Giá dịch vụ (VND)
+                </label>
+                <input
+                  className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm tabular-nums focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                  type="text"
+                  placeholder="550000"
+                  {...register("price")}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                  Thời lượng (phút)
+                </label>
+                <select
+                  className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                  {...register("duration")}
+                  required
+                >
+                  <option value="">-- Chọn thời gian --</option>
+                  {Array.from({ length: (120 - 30) / 5 + 1 }, (_, index) => {
+                    const value = 30 + index * 5;
+                    return (
+                      <option key={value} value={value}>
+                        {value} phút
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                Danh mục
+              </label>
+              <select
+                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                {...register("categoryId")}
+              >
+                {categories.map((category) => (
+                  <option key={category.categoryId} value={category.categoryId}>
+                    {category.categoryName}
                   </option>
-                );
-              })}
-            </select>
+                ))}
+              </select>
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                Mô tả chi tiết
+              </label>
+              <textarea
+                rows={3}
+                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                placeholder="Mô tả công dụng và trải nghiệm của liệu trình..."
+                {...register("description")}
+                required
+              />
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label className="block text-gray-700 dark:text-white sm:text-sm text-[14px] font-bold">Mô tả</label>
-          <textarea className="w-full p-3 border rounded sm:text-sm text-[14px]" placeholder="Mô tả" {...register("description")} required />
-        </div>
-        <div>
-          <label className="block text-gray-700 dark:text-white sm:text-sm text-[14px] font-bold">Danh mục</label>
-          <select className="w-full p-3 border rounded sm:text-sm text-[14px]" {...register("categoryId")}>
-            {categories.map((category) => (
-              <option key={category.categoryId} value={category.categoryId}>
-                {category.categoryName}
-              </option>
-            ))}
-          </select>
-        </div>
+          {/* Steps */}
+          <div>
+            <div className="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-stone-800">
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                Các bước thực hiện
+              </h3>
+              <button
+                type="button"
+                className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+                onClick={() => append({ stepOrder: fields.length + 1, description: "" })}
+              >
+                + Thêm bước
+              </button>
+            </div>
 
-        <div className="space-y-4">
-          <div className="flex justify-center">
+            <div className="mt-4 space-y-3">
+              {fields.map((step, index) => (
+                <div key={step.id} className="flex items-start gap-2">
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">
+                      Bước {index + 1}
+                    </label>
+                    <textarea
+                      rows={2}
+                      className="w-full px-3 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-xs focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                      placeholder={`Nhập nội dung bước ${index + 1}...`}
+                      {...register(`steps.${index}.description`)}
+                      required
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    title="Xóa bước"
+                    className="mt-6 rounded-md border border-stone-200 p-2 text-rose-600 hover:bg-rose-50 disabled:opacity-40 dark:border-stone-700 dark:hover:bg-rose-950/40"
+                    onClick={() => remove(index)}
+                    disabled={fields.length === 1}
+                  >
+                    <Delete fontSize="small" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-3 border-t border-stone-100 dark:border-stone-800">
+            <button
+              type="submit"
+              className={`px-6 py-2.5 rounded-lg text-xs font-medium text-[#FAF8F5] transition ${
+                isLoading ? "bg-stone-400 cursor-not-allowed" : "bg-[#1B4332] hover:bg-[#143326]"
+              }`}
+              disabled={isLoading}
+            >
+              {isLoading ? <LoaderCircleIcon className="h-4 w-4 animate-spin" /> : "Thêm dịch vụ"}
+            </button>
+          </div>
+        </form>
+
+        {/* Right 1/3: Image Upload + Quick Add Category */}
+        <div className="space-y-6">
+          <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5">
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-3">
+              Hình ảnh dịch vụ
+            </h3>
             <label
               htmlFor="file-upload"
-              className="relative flex flex-col items-center justify-center w-28 h-28 sm:w-6/12 sm:h-40 border-2 border-dashed rounded-2xl cursor-pointer bg-white/20 hover:bg-white/30 transition-all duration-300"
+              className="flex flex-col items-center justify-center w-full h-36 p-4 border border-dashed border-stone-300 dark:border-stone-700 rounded-lg cursor-pointer bg-stone-50/70 dark:bg-stone-900/50 hover:bg-stone-100 dark:hover:bg-stone-800 transition"
             >
-              <CloudUpload className="text-gray-400" fontSize="large" />
-              <p className="text-xs text-gray-500 mt-1">Nhấn để tải ảnh</p>
+              <CloudUpload className="text-stone-400" fontSize="medium" />
+              <p className="text-xs text-stone-500 mt-1.5">Nhấn để chọn nhiều ảnh</p>
               <input
                 id="file-upload"
                 type="file"
@@ -257,70 +348,53 @@ const AddService: React.FC = () => {
                 className="hidden"
               />
             </label>
+
+            {imagePreviews.length > 0 && (
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                {imagePreviews.map((src, index) => (
+                  <div key={index} className="relative group">
+                    <img src={src} alt={`Preview ${index}`} className="w-full h-24 object-cover rounded-lg border border-stone-200 dark:border-stone-700" />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-stone-900/75 text-white hover:bg-rose-600 transition"
+                    >
+                      <DeleteForever sx={{ fontSize: 14 }} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Preview hình ảnh */}
-          {imagePreviews.length > 0 && (
-            <div className="grid grid-cols-4 gap-y-2 gap-x-2">
-              {imagePreviews.map((src, index) => (
-                <div key={index} className="relative w-full">
-                  <img src={src} alt={`Preview ${index}`} className=" w-[200px] h-[120px] sm:w-[500px] sm:h-[200px] object-cover rounded-md" />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(index)}
-                    className="absolute w-[30px] h-[30px] top-[5px] left-[20%] sm:top[5px] sm:left-[90%] bg-gray-200 text-gray-600 p-2 text-xs rounded-full hover:scale-150 text-center duration-75 hover:bg-red-300 flex items-center justify-center"
-                  >
-                    <DeleteForever />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <div>
-          <label className="block font-bold dark:text-white">Các bước thực hiện</label>
-          {fields.map((step, index) => (
-            <div key={step.id} className="flex items-center space-x-2 mb-2">
-              <div className="w-full">
-                <label className="block text-gray-700 dark:text-white sm:text-sm text-[14px] font-bold m-2">Bước {index + 1}</label>
-                <textarea
-                  className="w-full h-[80px] p-2 border rounded sm:text-sm text-[14px]"
-                  placeholder={`Nhập bước thực hiện ${index + 1}`}
-                  {...register(`steps.${index}.description`)}
-                  required
-                />
-              </div>
-
+          <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5">
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-1">
+              Tạo nhanh danh mục
+            </h3>
+            <p className="text-xs text-stone-500 mb-4">
+              Thêm danh mục mới nếu chưa có trong danh sách.
+            </p>
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="VD: Trị liệu thảo dược"
+                className="w-full px-3 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-xs focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                name="categoryName"
+                value={categoryName}
+                onChange={(e) => setCategoryName(e.target.value)}
+              />
               <button
                 type="button"
-                className="text-red-400 px-3 py-1 rounded rounded-l-full cursor-pointer"
-                onClick={() => remove(index)}
-                disabled={fields.length === 1}
+                className="w-full border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-100 text-xs font-medium px-4 py-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-700 transition"
+                onClick={handleCreateCategory}
               >
-                <Delete />
+                Thêm danh mục
               </button>
             </div>
-          ))}
-          <button
-            type="button"
-            className="bg-blue-500 text-white px-4 py-2 rounded sm:text-sm text-[14px]"
-            onClick={() => append({ stepOrder: fields.length + 1, description: "" })}
-          >
-            + Thêm Bước
-          </button>
+          </div>
         </div>
-        <div className="w-full flex items-center justify-center">
-          <button
-            type="submit"
-            className={`sm:w-[40%] w-full sm:text-sm text-[14px] ${isLoading ? "bg-gray-400 flex items-center justify-center" : "bg-blue-500 hover:bg-blue-600"
-              } text-white p-3 rounded-md transition duration-200`}
-            disabled={isLoading}
-          >
-            {isLoading ? <LoaderCircleIcon className="animate-spin" /> : "Thêm Dịch Vụ"}
-          </button>
-        </div>
-      </form>
-    </motion.div>
+      </div>
+    </div>
   );
 };
 

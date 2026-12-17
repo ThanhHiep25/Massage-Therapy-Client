@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { DEMO_ADMIN_USER, DEMO_MODE } from "../mock/demoData";
 
 interface AuthContextType {
   user: { username: string; [key: string]: any } | null;
@@ -9,13 +10,26 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<{ username: string; [key: string]: any } | null>(null);
+  const [user, setUser] = useState<{ username: string; [key: string]: any } | null>(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      return JSON.parse(storedUser);
+    }
+    if (DEMO_MODE) {
+      localStorage.setItem("user", JSON.stringify(DEMO_ADMIN_USER));
+      return DEMO_ADMIN_USER;
+    }
+    return null;
+  });
 
   // Load user from localStorage on initial load
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
       setUser(JSON.parse(storedUser));
+    } else if (DEMO_MODE) {
+      localStorage.setItem("user", JSON.stringify(DEMO_ADMIN_USER));
+      setUser(DEMO_ADMIN_USER);
     }
   }, []);
 

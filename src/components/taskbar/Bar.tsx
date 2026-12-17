@@ -1,33 +1,16 @@
 import { AccountCircleOutlined, LogoutOutlined, SettingsOutlined } from '@mui/icons-material';
-import { Avatar, Badge, styled } from '@mui/material';
+import { Avatar } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/AuthContext';
-import { Leaf, Signature } from "lucide-react";
-// import useAppointmentNotifications from "../../hooks/useAppointmentNotifications";
+import { ChevronDown, RotateCcw } from 'lucide-react';
 import { logout } from '../../service/apiAuth';
-
+import { DEMO_MODE, resetDemoDb } from '../../mock/demoData';
 
 const Bar: React.FC = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [leaves, setLeaves] = useState<number[]>([]);
     const { login, user, logoutContext } = useAuth();
-   // const { notifications, clearNotification } = useAppointmentNotifications();
-    //const [showDropdown, setShowDropdown] = useState(false);
-
     const navigation = useNavigate();
-
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setLeaves((prev) => {
-                if (prev.length >= 3) return prev.slice(1); // Chỉ giữ tối đa 3 lá rơi cùng lúc
-                return [...prev, Math.random()];
-            });
-        }, 2000); // Mỗi 2 giây có 1 lá rơi
-
-        return () => clearInterval(interval);
-    }, []);
 
     const toggleMenu = () => {
         setIsMenuOpen((prev) => !prev);
@@ -42,202 +25,184 @@ const Bar: React.FC = () => {
     };
 
     const handleProfile = () => {
+        setIsMenuOpen(false);
         navigation('/profile');
-    }
+    };
+
     const handleSettings = () => {
+        setIsMenuOpen(false);
         navigation('/settings');
-    }
+    };
+
     const handleLogout = async () => {
         try {
             await logout();
             logoutContext();
             setIsMenuOpen(false);
-
         } catch (error: unknown) {
-            console.log('====================================');
-            if (error instanceof Error) {
-                const errorMessage = (error as { response?: { data?: { message?: string } } }).response?.data?.message || error.message;
-                console.log('Error:', errorMessage);
-            } else {
-                console.log('Unexpected error', error);
-            }
-            console.log('====================================');
+            console.error('Logout error:', error);
         }
+    };
+
+    const handleSwitchRole = (role: 'admin' | 'staff') => {
+        if (!user) return;
+        const updatedUser = { ...user, roles: role, role };
+        login(updatedUser);
+        setIsMenuOpen(false);
+    };
+
+    const handleResetDemo = () => {
+        resetDemoDb();
+        setIsMenuOpen(false);
+        window.location.reload();
     };
 
     useEffect(() => {
         if (!user) {
             const storedUser = localStorage.getItem("user");
             if (storedUser) {
-                login(JSON.parse(storedUser)); // Khôi phục user từ localStorage
+                login(JSON.parse(storedUser));
             }
         }
     }, [user, login]);
 
-    const StyledBadge = styled(Badge)(({ theme }) => ({
-        '& .MuiBadge-badge': {
-            backgroundColor: '#44b700',
-            color: '#44b700',
-            boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
-            '&::after': {
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-                borderRadius: '50%',
-                animation: 'ripple 1.2s infinite ease-in-out',
-                border: '1px solid currentColor',
-                content: '""',
-            },
-        },
-        '@keyframes ripple': {
-            '0%': {
-                transform: 'scale(.8)',
-                opacity: 1,
-            },
-            '100%': {
-                transform: 'scale(2.4)',
-                opacity: 0,
-            },
-        },
-    }));
-
     return (
-        <div className="flex justify-between items-center  bg-white dark:bg-gray-800  text-gray-900 dark:text-white p-4" style={{
-            borderBottom: '1px solid #e5e7eb',
-        }}>
-            <>
-                {leaves.map((_, index) => (
-                    <div
-                        key={index}
-                        className="absolute text-yellow-500 opacity-80 animate-fall"
-                        style={{
-                            left: "0vw", // Bắt đầu từ góc trái
-                            top: "-5vh", // Bắt đầu từ trên màn hình
-                            animationDuration: `${4 + Math.random() * 20}s`, // Random tốc độ
-                            fontSize: `${12 + Math.random() * 20}px`,
-                            animationDelay: `${Math.random() * 2}s`, // Random độ trễ
-                        }}
-                    >
-                        <Leaf />
-                    </div>
-                ))}
-            </>
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-stone-200 bg-white/95 px-4 sm:px-6 backdrop-blur-sm dark:border-stone-800 dark:bg-[#0F1412]/95 text-stone-900 dark:text-stone-100">
+            {/* Brand */}
+            <button
+                type="button"
+                onClick={() => navigation('/')}
+                className="flex items-center gap-2.5 text-left focus:outline-none"
+            >
+                <span className="text-[15px] font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+                    SPA Royal
+                </span>
+            </button>
 
-            <div className="flex items-center justify-between sm:px-4 py-2 gap-3">
-                <Signature className="cursor-pointer size-10" />
-                <p className='h-[50px] w-[2px] bg-black'></p>
-                <h1 className={`text-2xl font-bold`}><span className='text-[16px]'>SPA</span> <br/>Royal 🍃</h1>
-            </div>
+            {/* Right Controls */}
             {!user ? (
-                <div className="flex space-x-4">
+                <div className="flex items-center gap-2">
                     <button
                         onClick={handleLogin}
-                        className="sm:px-4 px-1 sm:py-2 p-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                        className="rounded-md bg-stone-900 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200"
                     >
                         Đăng nhập
                     </button>
                     <button
                         onClick={handleRegister}
-                        className="sm:px-4 px-1 sm:py-2 p-1 bg-gray-500 text-white rounded hover:bg-gray-600"
+                        className="rounded-md border border-stone-200 px-3.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
                     >
                         Đăng ký
                     </button>
                 </div>
             ) : (
-                <div className='flex items-center'>
-                    {/* <IconButton
-                        size="large"
-                        aria-label="show new notifications"
-                        color="inherit"
-                        style={{ marginRight: '10px' }}
-                        onClick={() => setShowDropdown((prev) => !prev)}
+                <div className="relative">
+                    <button
+                        type="button"
+                        onClick={toggleMenu}
+                        className="flex items-center gap-2 rounded-md px-2 py-1.5 transition hover:bg-stone-100 dark:hover:bg-stone-800/70"
                     >
-                        <Badge badgeContent={notifications.length} color="error">
-                            <NotificationsActiveOutlined style={{ color: 'gray', fontSize: '28px' }} />
-                        </Badge>
-                    </IconButton>
-                    {showDropdown && notifications.length > 0 && (
-                        <div className="absolute right-16 top-16 bg-white shadow-lg rounded-md w-80 z-50 border">
-                            <div className="p-3 border-b font-semibold text-sm">Thông báo mới</div>
-                            <ul className="max-h-64 overflow-y-auto">
-                                {notifications.map((n) => (
-                                    <li
-                                        key={n.id}
-                                        className="px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
-                                        onClick={() => {
-                                            clearNotification(n.id);
-                                            navigation(`/appointments?focus=${n.id}`);
-                                        }}
+                        <Avatar
+                            alt={user?.name || 'Admin'}
+                            src={user?.imageUrl}
+                            sx={{ width: 26, height: 26 }}
+                        />
+                        <span className="hidden sm:inline text-[13px] font-medium text-stone-700 dark:text-stone-200">
+                            {user?.name || 'Quản trị viên'}
+                        </span>
+                        <ChevronDown className={`h-3.5 w-3.5 text-stone-400 transition-transform duration-150 ${isMenuOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {isMenuOpen && (
+                        <div
+                            className="absolute right-0 mt-1.5 w-52 overflow-hidden rounded-lg border border-stone-200 bg-white shadow-lg ring-1 ring-black/5 dark:border-stone-800 dark:bg-stone-900"
+                            style={{ zIndex: 1000 }}
+                        >
+                            <div className="border-b border-stone-100 px-3.5 py-2.5 dark:border-stone-800">
+                                <p className="text-xs font-medium text-stone-900 dark:text-stone-100 truncate">
+                                    {user?.name || 'Quản trị viên'}
+                                </p>
+                                <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                                    {user?.email || 'admin@sparoyal.vn'}
+                                </p>
+                            </div>
+                            <ul className="py-1 text-xs">
+                                <li>
+                                    <button
+                                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-stone-700 transition hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
+                                        onClick={handleProfile}
                                     >
-                                        <p className="font-medium">
-                                            👤 {n.userId?.name || n.gustName || "Khách ẩn danh"}
-                                        </p>
-                                        <p className="text-gray-500 text-xs">
-                                            🕒 {new Date(n.appointmentDateTime).toLocaleString()}
-                                        </p>
-                                        <p className="text-gray-500 text-xs">
-                                            💅 {n.serviceIds.map((s) => s.name).join(", ")}
-                                        </p>
-                                    </li>
-                                ))}
-                                
+                                        <AccountCircleOutlined fontSize="small" className="text-stone-400" />
+                                        <span>Thông tin cá nhân</span>
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-stone-700 transition hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
+                                        onClick={handleSettings}
+                                    >
+                                        <SettingsOutlined fontSize="small" className="text-stone-400" />
+                                        <span>Cài đặt</span>
+                                    </button>
+                                </li>
+                                {DEMO_MODE && (
+                                    <>
+                                        <li className="mt-1 border-t border-stone-100 px-3.5 py-2 dark:border-stone-800">
+                                            <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-stone-400">
+                                                Vai trò Demo
+                                            </p>
+                                            <div className="grid grid-cols-2 gap-1 rounded-md bg-stone-100 p-0.5 dark:bg-stone-800">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSwitchRole('admin')}
+                                                    className={`rounded py-1 text-[11px] font-medium transition ${
+                                                        user?.roles === 'admin'
+                                                            ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
+                                                            : 'text-stone-500 hover:text-stone-800 dark:text-stone-400'
+                                                    }`}
+                                                >
+                                                    Admin
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSwitchRole('staff')}
+                                                    className={`rounded py-1 text-[11px] font-medium transition ${
+                                                        user?.roles === 'staff'
+                                                            ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
+                                                            : 'text-stone-500 hover:text-stone-800 dark:text-stone-400'
+                                                    }`}
+                                                >
+                                                    Staff
+                                                </button>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <button
+                                                type="button"
+                                                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-stone-700 transition hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
+                                                onClick={handleResetDemo}
+                                            >
+                                                <RotateCcw className="h-4 w-4 text-stone-400" />
+                                                <span>Khôi phục dữ liệu mẫu</span>
+                                            </button>
+                                        </li>
+                                    </>
+                                )}
+                                <li className="mt-1 border-t border-stone-100 pt-1 dark:border-stone-800">
+                                    <button
+                                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                        onClick={handleLogout}
+                                    >
+                                        <LogoutOutlined fontSize="small" />
+                                        <span>Đăng xuất</span>
+                                    </button>
+                                </li>
                             </ul>
                         </div>
-                    )} */}
-
-
-
-                    <div className="relative">
-                        <div
-                            className="flex flex-col items-center cursor-pointer"
-                            onClick={toggleMenu}
-                        >
-                            <StyledBadge
-                                overlap="circular"
-                                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                                variant="dot"
-                            >
-                                <Avatar alt="Remy Sharp" src={user?.imageUrl} />
-                            </StyledBadge>
-                            <p className="mt-1 text-sm font-medium">{user?.name || 'Guest'}!</p>
-                        </div>
-
-                        {isMenuOpen && (
-                            <div
-                                className="absolute right-0 mt-2 w-44 bg-white rounded-md shadow-lg border"
-                                style={{
-                                    zIndex: 1000, // Đảm bảo dropdown nằm trên các phần tử khác
-                                }}
-                            >
-                                <ul className="py-2">
-                                    <li>
-                                        <button className="block px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 w-full" onClick={handleProfile}>
-                                            <AccountCircleOutlined /> Thông tin cá nhân
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button className="block px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 w-full" onClick={handleSettings}>
-                                            <SettingsOutlined /> Cài đặt
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button
-                                            className="block px-4 py-2 text-left text-sm text-red-600 hover:bg-red-100 w-full"
-                                            onClick={handleLogout}
-                                        >
-                                            <LogoutOutlined /> Đăng xuất
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-                        )}
-                    </div>
-
+                    )}
                 </div>
             )}
-        </div>
+        </header>
     );
 };
 

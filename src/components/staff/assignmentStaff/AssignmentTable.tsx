@@ -54,54 +54,53 @@ const AssignmentTable: React.FC<AssignmentTableProps> = ({
 
 
     return (
-        <div className="relative dark:text-black b">
-
-            <div className=" mt-2">
-                <label className="flex items-center sm:text-[16px] text-sm dark:text-white">Bộ lọc:</label>
-                <div className="flex items-center gap-2">
-                    <select
-                        className="border sm:p-4 px-1 py-4 mt-2 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none sm:text-[16px] text-sm"
-                        value={fillterStatus}
-                        onChange={(e) => setFillterStatus(e.target.value)}
-                    >
-                        <option value="">Tất cả trạng thái</option>
-                        {statuses.map((status) => (
-                            <option value={status.value}>{status.label}</option>
-                        ))}
-                    </select>
-                    <input
-                        type="text"
-                        placeholder="Tìm kiếm..."
-                        value={fillterItem}
-                        onChange={(e) => setFillterItem(e.target.value)}
-                        className="w-full mt-2 sm:p-4 px-1 py-4 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none sm:text-[16px] text-sm"
-                    />
-                </div>
-
+        <div className="space-y-4">
+            {/* Filter Bar */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input
+                    type="text"
+                    placeholder="Tìm theo tên nhân viên hoặc dịch vụ..."
+                    value={fillterItem}
+                    onChange={(e) => setFillterItem(e.target.value)}
+                    className="w-full rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100"
+                />
+                <select
+                    className="rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-xs text-stone-700 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100 sm:w-52"
+                    value={fillterStatus}
+                    onChange={(e) => setFillterStatus(e.target.value)}
+                >
+                    <option value="">Tất cả trạng thái</option>
+                    {statuses.map((status) => (
+                        <option key={status.value} value={status.value}>{status.label}</option>
+                    ))}
+                </select>
             </div>
 
-            <table className=" w-full border mt-6 rounded-xl shadow-md sm:overflow-hidden">
-                <thead >
-                    <tr className="bg-gray-100 p-4 h-12 sm:text-[16px] text-sm">
-                        <th className="text-left pl-4 ">ID</th>
-                        <th className="text-left">Nhân viên</th>
-                        <th className="text-left">Khách hàng</th>
-                        <th className="text-left">Dịch vụ</th>
-                        <th className="text-left">Ngày phân công</th>
-                        <th className="text-left">Phòng</th>
-                        <th className="text-left">Ghi chú</th>
-                        <th className="text-left">Trạng thái công việc</th>
-                        <th className="text-center">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody className="text-sm text-gray-600 dark:text-white bg-white">
-                    {filterAssignment.map((item) => (
-                        <tr key={item.id} className="h-12 odd:bg-white odd:dark:bg-gray-900 even:bg-gray-50 even:dark:bg-gray-800 border-b dark:border-gray-700 border-gray-200">
-                            <td className="pl-4">{item.id}</td>
-                            <td>{item.staff.name}</td>
-                            <td>{item.appointment.gustName || item.appointment.userId?.name}</td>
-                            <td>{item.appointment.serviceIds.map((service) => service.name).join(", ")}</td>
-                            <td>
+            {/* Table Card */}
+            <div className="overflow-hidden rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18]">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                        <thead className="border-b border-stone-100 bg-stone-50/70 text-[11px] uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:bg-stone-900/40">
+                            <tr>
+                                <th className="px-4 py-3 font-medium">ID</th>
+                                <th className="px-4 py-3 font-medium">Nhân viên</th>
+                                <th className="px-4 py-3 font-medium">Khách hàng</th>
+                                <th className="px-4 py-3 font-medium">Dịch vụ</th>
+                                <th className="px-4 py-3 font-medium">Ngày phân công</th>
+                                <th className="px-4 py-3 font-medium">Phòng</th>
+                                <th className="px-4 py-3 font-medium">Ghi chú</th>
+                                <th className="px-4 py-3 font-medium text-center">Trạng thái</th>
+                                <th className="px-4 py-3 font-medium text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-stone-100 dark:divide-stone-800/80 text-stone-700 dark:text-stone-300">
+                            {filterAssignment.map((item) => (
+                                <tr key={item.id} className="hover:bg-stone-50/60 dark:hover:bg-stone-800/30">
+                                    <td className="px-4 py-3 tabular-nums text-stone-400">#{item.id}</td>
+                                    <td className="px-4 py-3 font-medium text-stone-900 dark:text-stone-100">{item.staff.name}</td>
+                                    <td className="px-4 py-3">{item.appointment.gustName || item.appointment.userId?.name}</td>
+                                    <td className="px-4 py-3 max-w-[200px] truncate">{item.appointment.serviceIds.map((service) => service.name).join(", ")}</td>
+                                    <td className="px-4 py-3 tabular-nums">
                                 {editingId === item.id ? (
                                     <input
                                         type="date"
@@ -200,10 +199,11 @@ const AssignmentTable: React.FC<AssignmentTableProps> = ({
                             </td>
                         </tr>
                     ))}
-                </tbody>
-            </table>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-
     );
 };
 

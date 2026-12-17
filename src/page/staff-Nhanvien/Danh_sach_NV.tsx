@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { getEmployees, getPositions, updateEmployee, deleteEmployee, activeEmp, deactiveEmp, exportStaffToExcel } from "../../service/apiStaff";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Captions, CaptionsOff, DeleteIcon, Edit3 } from "lucide-react";
+import { Captions, CaptionsOff, DeleteIcon, Edit3, LayoutGrid, List } from "lucide-react";
 import { motion } from 'framer-motion'
 import { Position, StaffDataFull } from "../../interface/StaffData_interface";
 import { Pagination } from "@mui/material";
@@ -28,6 +28,8 @@ const EmployeeList = () => {
   const [editMode, setEditMode] = useState<{ [key: number]: boolean }>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [positionFilter, setPositionFilter] = useState("");
+  const [viewMode, setViewMode] = useState<"GRID" | "TABLE">("GRID");
   const [currentPage, setCurrentPage] = useState(1);
   const [previewImages, setPreviewImages] = useState<{ [key: number]: string }>({});
 
@@ -84,7 +86,7 @@ const EmployeeList = () => {
         return "";
       case 'email':
         if (!value) return "Vui lòng nhập email.";
-        if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(value)) return "Email không hợp lệ. Phải là @gmail.com";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Email không hợp lệ.";
         return "";
       case 'address':
         if (!value) return "Vui lòng nhập địa chỉ.";
@@ -298,11 +300,18 @@ const EmployeeList = () => {
   };
 
   const filteredEmployees = employees.filter((emp) => {
-    return (
-      emp.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
-      (statusFilter === "" || emp.status === statusFilter)
-    );
+    const matchesName = emp.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const isEmpActive = emp.status === "ACTIVE" || emp.status === "ACTIVATE";
+    const matchesStatus =
+      statusFilter === "" ||
+      (statusFilter === "ACTIVE" ? isEmpActive : emp.status === statusFilter);
+    const matchesPosition =
+      positionFilter === "" || String(emp.position?.positionId || "") === positionFilter;
+    return matchesName && matchesStatus && matchesPosition;
   });
+
+  const activeCount = employees.filter((e) => e.status === "ACTIVE" || e.status === "ACTIVATE").length;
+  const inactiveCount = employees.length - activeCount;
 
   const paginatedEmployees = filteredEmployees.slice(
     (currentPage - 1) * pageSize,
@@ -379,61 +388,170 @@ const EmployeeList = () => {
   // };
 
   if (loading) {
-    return <div className="flex flex-col items-center justify-center h-[70vh] gap-y-4">
-      <div className="relative h-[100px] w-[100px]">
-        <div className="animate-spin rounded-full h-[90px] w-[90px] border-t-2 border-l-2 border-teal-400 absolute"></div>
-        <div className="animate-spin rounded-full h-[80px] w-[80px] border-t-2 border-r-2 border-purple-400 absolute top-1 left-1"></div>
-        <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-green-400 absolute top-2 left-2"></div>
-        <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-blue-400 absolute top-2 left-2"></div>
-        <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-red-400 absolute top-2 left-2"></div>
+    return (
+      <div className="flex flex-col items-center justify-center h-[70vh] gap-y-3">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-stone-200 border-t-[#1B4332] dark:border-stone-700 dark:border-t-[#C5A059]" />
+        <span className="text-xs font-medium tracking-wide text-stone-500 dark:text-stone-400">
+          Đang tải danh sách nhân viên...
+        </span>
       </div>
-      <div className="flex items-center">
-        <FaLeaf className="animate-bounce text-green-400 text-xl mr-2" />
-        <span className="text-gray-600 text-sm">Đang thư giãn và tải dữ liệu...</span>
-      </div>
-    </div>;
+    );
   }
 
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="sm:p-6 p-1 sm:mb-4 mb-20 sm:mt-0 mt-10 relative">
+    <div className="w-full pb-16 relative">
       <ToastContainer limit={3} />
-      <h2 className="text-xl sm:text-2xl font-bold mb-6">Danh sách nhân viên 🍃</h2>
-      <div className="flex sm:gap-4 gap-1 mb-2 sm:flex-row">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+            Danh sách nhân viên
+          </h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 dark:border-stone-800 dark:bg-[#141B18]">
+            <button
+              type="button"
+              onClick={() => setViewMode("GRID")}
+              title="Xem dạng thẻ"
+              className={`rounded-md p-1.5 transition ${viewMode === "GRID" ? "bg-[#1B4332] text-white" : "text-stone-500 hover:text-stone-900 dark:text-stone-400"}`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("TABLE")}
+              title="Xem dạng bảng"
+              className={`rounded-md p-1.5 transition ${viewMode === "TABLE" ? "bg-[#1B4332] text-white" : "text-stone-500 hover:text-stone-900 dark:text-stone-400"}`}
+            >
+              <List className="h-4 w-4" />
+            </button>
+          </div>
+          <button
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-[#141B18] dark:text-stone-200 dark:hover:bg-stone-800"
+            onClick={exportExcel}
+          >
+            <FaFileExcel size={15} className="text-[#1B4332] dark:text-[#C5A059]" />
+            <span>Xuất Excel</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Quick Summary Strip */}
+      <div className="mb-5 grid grid-cols-3 gap-3">
+        <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+          <p className="text-[11px] uppercase tracking-wider text-stone-500">Tổng nhân sự</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-stone-900 dark:text-stone-50">{employees.length}</p>
+        </div>
+        <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+          <p className="text-[11px] uppercase tracking-wider text-stone-500">Đang làm việc</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-[#1B4332] dark:text-[#C5A059]">{activeCount}</p>
+        </div>
+        <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+          <p className="text-[11px] uppercase tracking-wider text-stone-500">Đã nghỉ việc</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-stone-600 dark:text-stone-400">{inactiveCount}</p>
+        </div>
+      </div>
+
+      <div className="mb-6 flex flex-col sm:flex-row gap-3">
         <input
           type="text"
           placeholder="Tìm kiếm theo tên..."
-          className="border p-4 rounded-full w-full  text-[12px] sm:text-[16px] dark:text-black"
+          className="w-full rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100"
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
         />
         <select
-          className="border sm:p-4 p-1 rounded-full text-[12px] sm:text-[16px] dark:text-black"
+          className="rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-700 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100 sm:w-56"
+          value={positionFilter}
+          onChange={(e) => { setPositionFilter(e.target.value); setCurrentPage(1); }}
+        >
+          <option value="">Tất cả chức vụ</option>
+          {positions.map((pos) => (
+            <option key={pos.positionId} value={String(pos.positionId)}>
+              {pos.positionName}
+            </option>
+          ))}
+        </select>
+        <select
+          className="rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-700 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100 sm:w-48"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
         >
           <option value="">Tất cả trạng thái</option>
-          <option value="ACTIVATE">Hoạt động</option>
-          <option value="DEACTIVATED">Không hoạt động</option>
+          <option value="ACTIVE">Đang làm việc</option>
+          <option value="DEACTIVATED">Đã nghỉ việc</option>
         </select>
+      </div>
 
-      </div>
-      <div className="flex items-center justify-end mb-3">
-        <button className="flex items-center justify-center sm:gap-2 gap-1 bg-green-500 hover:bg-green-600 text-white sm:p-2 p-1 rounded-lg sm:w-[150px] w-[120px]"
-          onClick={exportExcel}
-        >
-          <FaFileExcel size={20} /> Xuất excel
-        </button>
-      </div>
       {employees.length > 0 ? (
-        <div className="grid sm:gap-6 gap-2 sm:gap-y-10 gap-y-5 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {paginatedEmployees.map((employee) => (
-            <motion.div whileHover={{ scale: 1.02 }} key={employee.staffId} className="bg-white sm:p-4 p-2  rounded-lg shadow-md">
-              <div className="mt-4 text-center dark:text-black">
+        viewMode === "TABLE" ? (
+          <div className="overflow-hidden rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18]">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-stone-100 bg-stone-50/70 text-[11px] uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:bg-stone-900/40">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Nhân viên</th>
+                    <th className="px-5 py-3 font-medium">Chức vụ</th>
+                    <th className="px-5 py-3 font-medium">Email / SĐT</th>
+                    <th className="px-5 py-3 font-medium">Ngày vào</th>
+                    <th className="px-5 py-3 font-medium">Trạng thái</th>
+                    <th className="px-5 py-3 font-medium text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 dark:divide-stone-800/80">
+                  {paginatedEmployees.map((employee) => {
+                    const isActive = employee.status === "ACTIVATE" || employee.status === "ACTIVE";
+                    return (
+                      <tr key={employee.staffId} className="hover:bg-stone-50/60 dark:hover:bg-stone-800/30">
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <img src={employee.imageUrl} alt={employee.name} className="h-8 w-8 rounded-full object-cover border border-stone-200 dark:border-stone-700" />
+                            <div>
+                              <p className="font-medium text-stone-900 dark:text-stone-100">{employee.name}</p>
+                              <p className="text-[11px] text-stone-400 truncate max-w-[180px]">{employee.address}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3.5 text-stone-600 dark:text-stone-300">{employee.position?.positionName}</td>
+                        <td className="px-5 py-3.5">
+                          <p className="text-stone-700 dark:text-stone-300">{employee.email}</p>
+                          <p className="tabular-nums text-[11px] text-stone-400">{employee.phone}</p>
+                        </td>
+                        <td className="px-5 py-3.5 tabular-nums text-stone-600 dark:text-stone-400">{employee.startDate}</td>
+                        <td className="px-5 py-3.5">
+                          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${isActive ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300" : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300"}`}>
+                            {isActive ? "Đang làm việc" : "Đã nghỉ việc"}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button title="Chỉnh sửa" onClick={() => { setViewMode("GRID"); handleEdit(employee.staffId); }} className="rounded-md border border-stone-200 p-1.5 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300"><Edit3 className="w-3.5 h-3.5" /></button>
+                            {isActive ? (
+                              <button title="Ngừng làm việc" onClick={() => handleDeactivate(employee.staffId)} className="rounded-md border border-stone-200 p-1.5 text-amber-600 hover:bg-amber-50 dark:border-stone-700"><CaptionsOff className="w-3.5 h-3.5" /></button>
+                            ) : (
+                              <button title="Kích hoạt" onClick={() => handleActivate(employee.staffId)} className="rounded-md border border-stone-200 p-1.5 text-emerald-600 hover:bg-emerald-50 dark:border-stone-700"><Captions className="w-3.5 h-3.5" /></button>
+                            )}
+                            <button title="Xóa" onClick={() => handleDeleteEmployee(employee.staffId)} className="rounded-md border border-stone-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-stone-700"><DeleteIcon className="w-3.5 h-3.5" /></button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {filteredEmployees.length === 0 && (
+                    <tr><td colSpan={6} className="px-5 py-8 text-center text-stone-400">Không tìm thấy nhân viên nào!</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+        <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {paginatedEmployees.map((employee) => {
+            const isActive = employee.status === "ACTIVATE" || employee.status === "ACTIVE";
+            return (
+            <div key={employee.staffId} className="rounded-xl border border-stone-200/80 bg-white p-5 transition hover:border-stone-300 dark:border-stone-800 dark:bg-[#141B18]">
+              <div className="text-center">
                 {editMode[employee.staffId] ? (
                   <>
                     <div className={`bg-emerald-400/20 rounded-t-xl  ${employee.status == 'DEACTIVATED' ? 'bg-red-400/20' : ''}`}>
@@ -509,55 +627,56 @@ const EmployeeList = () => {
                     {editingErrors[employee.staffId]?.positionId && <p className="text-red-500 text-xs text-left mt-1">{editingErrors[employee.staffId].positionId}</p>}
                   </>
                 ) : (
-                  <div className="sm:text-justify text-left" style={{ lineHeight: "1.9" }}>
-                    <div className={`bg-emerald-400/20 rounded-t-xl ${employee.status == 'DEACTIVATED' ? 'bg-red-400/20' : ''}`}>
-                      <img src={employee.imageUrl} alt="Ảnh" className={`sm:w-24 sm:h-24 w-16 h-16 mx-auto rounded-full object-cover outline outline-green-300 ${employee.status == 'DEACTIVATED' ? 'outline-red-300' : ''}`} />
+                  <div className="text-left">
+                    <div className="flex items-center gap-3.5 pb-4 border-b border-stone-100 dark:border-stone-800">
+                      <img src={employee.imageUrl} alt="Ảnh" className="h-14 w-14 rounded-full object-cover border border-stone-200 dark:border-stone-700 flex-shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">{employee.name}</p>
+                        <p className="text-xs text-[#9A7B3A] dark:text-[#C5A059] truncate">{employee.position?.positionName}</p>
+                      </div>
                     </div>
-                    <p className="sm:text-lg text-[13px] mt-4">{employee.name}</p>
-                    <p className="sm:text-[14px] text-[12px] text-gray-400 sm:line-clamp-none line-clamp-1">Email: {employee.email}</p>
-                    <p className="sm:text-[14px] text-[12px] text-gray-400">SĐT: {employee.phone}</p>
-                    <p className="sm:text-[14px] text-[12px] text-gray-400">Ngày vào: {employee.startDate}</p>
-                    <p className="sm:text-[14px] text-[12px] text-gray-400 sm:line-clamp-none line-clamp-2">Địa chỉ: {employee.address}</p>
-                    <p className="sm:text-[14px] text-[12px] text-gray-400">Chức vụ: {employee.position?.positionName}</p>
+                    <div className="mt-3.5 space-y-1.5 text-xs text-stone-600 dark:text-stone-400">
+                      <p className="truncate"><span className="text-stone-400">Email:</span> {employee.email}</p>
+                      <p className="tabular-nums"><span className="text-stone-400">SĐT:</span> {employee.phone}</p>
+                      <p className="tabular-nums"><span className="text-stone-400">Ngày vào:</span> {employee.startDate}</p>
+                      <p className="truncate"><span className="text-stone-400">Địa chỉ:</span> {employee.address}</p>
+                    </div>
                   </div>
                 )}
-                <p className={`mt-2 sm:px-2 sm:py-2 rounded-2xl sm:text-sm text-[12px] ${employee.status === "ACTIVATE" ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}`}>
-                  <span className="animate-ping" style={{
-                    width: "8px",
-                    marginRight: "10px",
-                    height: "8px",
-                    borderRadius: "50%",
-                    display: "inline-block",
-                    backgroundColor: employee.status === "ACTIVATE" ? "#10B981" : "#EF4444",
-                  }}></span>{employee.status === "ACTIVATE" ? "Đang làm việc" : "Đã nghỉ việc"}
-                </p>
-                <div className="sm:mt-4 mt-2 flex justify-center gap-2">
-                  {editMode[employee.staffId] ? (
-                    <>
-                      <button onClick={() => handleSaveEmployee(employee.staffId)} className="sm:px-4 sm:py-2 p-2  sm:text-sm text-[12px] bg-blue-500 text-white rounded hover:bg-blue-600">Lưu</button>
-                      <button onClick={() => handleCancelEdit(employee.staffId)} className="sm:px-4 sm:py-2 p-2  sm:text-sm text-[12px] bg-gray-400 text-white rounded hover:bg-gray-500">Hoàn Tác</button>
-                    </>
-                  ) : (
-                    <div className="flex items-center sm:gap-4 gap-2">
-                      <button onClick={() => handleEdit(employee.staffId)} className="sm:px-5 sm:py-2 p-1 bg-blue-300 text-white rounded hover:bg-blue-500"><Edit3 className="sm:w-5 sm:h-5 w-4 h-4" /></button>
-                      {employee.status === "ACTIVATE" && (
-                        <button title="Ngừng làm việc" onClick={() => handleDeactivate(employee.staffId)} className="sm:px-5 sm:py-2 p-1 bg-orange-200 text-white rounded hover:bg-orange-500"><CaptionsOff className="sm:w-5 sm:h-5 w-4 h-4" /></button>
-                      )}
+                <div className="mt-4 flex items-center justify-between pt-3 border-t border-stone-100 dark:border-stone-800">
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${isActive ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300" : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300"}`}>
+                    <span className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-rose-500"}`} />
+                    {isActive ? "Đang làm việc" : "Đã nghỉ việc"}
+                  </span>
 
-                      {employee.status === "DEACTIVATED" && (
-                        <button title="Kích hoạt" onClick={() => handleActivate(employee.staffId)} className="sm:px-5 sm:py-2 p-1 bg-green-200 text-white rounded hover:bg-green-500"><Captions className="sm:w-5 sm:h-5 w-4 h-4" /></button>
-                      )}
-                      <button onClick={() => handleDeleteEmployee(employee.staffId)} className="sm:px-5 sm:py-2 p-1 bg-red-300 text-white rounded hover:bg-red-500"><DeleteIcon className="sm:w-5 sm:h-5 w-4 h-4" /></button>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {editMode[employee.staffId] ? (
+                      <>
+                        <button onClick={() => handleSaveEmployee(employee.staffId)} className="rounded-md bg-[#1B4332] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#143326]">Lưu</button>
+                        <button onClick={() => handleCancelEdit(employee.staffId)} className="rounded-md border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300">Hủy</button>
+                      </>
+                    ) : (
+                      <>
+                        <button title="Chỉnh sửa" onClick={() => handleEdit(employee.staffId)} className="rounded-md border border-stone-200 p-1.5 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"><Edit3 className="w-3.5 h-3.5" /></button>
+                        {isActive ? (
+                          <button title="Ngừng làm việc" onClick={() => handleDeactivate(employee.staffId)} className="rounded-md border border-stone-200 p-1.5 text-amber-600 hover:bg-amber-50 dark:border-stone-700 dark:hover:bg-amber-950/40"><CaptionsOff className="w-3.5 h-3.5" /></button>
+                        ) : (
+                          <button title="Kích hoạt" onClick={() => handleActivate(employee.staffId)} className="rounded-md border border-stone-200 p-1.5 text-emerald-600 hover:bg-emerald-50 dark:border-stone-700 dark:hover:bg-emerald-950/40"><Captions className="w-3.5 h-3.5" /></button>
+                        )}
+                        <button title="Xóa" onClick={() => handleDeleteEmployee(employee.staffId)} className="rounded-md border border-stone-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-stone-700 dark:hover:bg-rose-950/40"><DeleteIcon className="w-3.5 h-3.5" /></button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </motion.div>
-          ))}
+            </div>
+            );
+          })}
           {filteredEmployees.length === 0 &&
             <div className="text-center text-gray-400 col-span-full mt-10">Không tìm thấy nhân viên nào!
             </div>}
         </div>
+        )
       ) : (
         <RenderNotFound />
       )}
@@ -574,7 +693,7 @@ const EmployeeList = () => {
           </div>
         )
       }
-    </motion.div>
+    </div>
   );
 };
 

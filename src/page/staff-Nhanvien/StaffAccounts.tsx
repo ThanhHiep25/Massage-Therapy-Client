@@ -292,35 +292,33 @@ const StaffAccounts: React.FC = () => {
     };
 
     if (loading) {
-        return <div className="flex flex-col items-center justify-center h-[70vh] gap-y-4">
-            <div className="relative h-[100px] w-[100px]">
-                <div className="animate-spin rounded-full h-[90px] w-[90px] border-t-2 border-l-2 border-teal-400 absolute"></div>
-                <div className="animate-spin rounded-full h-[80px] w-[80px] border-t-2 border-r-2 border-purple-400 absolute top-1 left-1"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-green-400 absolute top-2 left-2"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-blue-400 absolute top-2 left-2"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-red-400 absolute top-2 left-2"></div>
+        return (
+            <div className="flex flex-col items-center justify-center h-[70vh] gap-y-3">
+                <div className="h-9 w-9 animate-spin rounded-full border-2 border-stone-200 border-t-[#1B4332] dark:border-stone-700 dark:border-t-[#C5A059]" />
+                <span className="text-xs font-medium tracking-wide text-stone-500 dark:text-stone-400">
+                    Đang tải tài khoản nhân viên...
+                </span>
             </div>
-            <div className="flex items-center">
-                <FaLeaf className="animate-bounce text-green-400 text-xl mr-2" />
-                <span className="text-gray-600 text-sm">Đang thư giãn và tải dữ liệu...</span>
-            </div>
-        </div>;
+        );
     }
     return (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}
-            className="sm:p-6 p-1 mb-8 sm:mt-0 mt-10">
+        <div className="w-full pb-16">
             <ToastContainer />
-            <h2 className="sm:text-2xl text-[18px] font-bold mb-6">Danh sách tài khoản nhân viên 🍃</h2>
-            <div className="flex sm:gap-4 gap-1 mb-2 sm:flex-row">
+            <div className="mb-6">
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+                    Danh sách tài khoản nhân viên
+                </h2>
+            </div>
+            <div className="mb-6 flex flex-col sm:flex-row gap-3">
                 <input
                     type="text"
                     placeholder="Tìm kiếm theo tên..."
-                    className="border p-4 rounded-full w-full  text-[12px] sm:text-[16px] dark:text-black"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
                 <select
-                    className="border sm:p-4 p-1 rounded-full text-[12px] sm:text-[16px] dark:text-black"
+                    className="rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-700 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100 sm:w-56"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                 >
@@ -332,10 +330,10 @@ const StaffAccounts: React.FC = () => {
             </div>
 
             {paginatedServices.length > 0 ? (
-                <div className="grid sm:gap-6 gap-3 sm:gap-y-10 gap-y-5 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 mt-8">
+                <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                     {paginatedServices.map((cus) => (
-                        <motion.div whileHover={{ scale: 1.05 }} key={cus.id} className="bg-white sm:p-4 p-2 rounded-lg shadow-md ">
-                            <div className="mt-4 text-center dark:text-black">
+                        <div key={cus.id} className="rounded-xl border border-stone-200/80 bg-white p-5 transition hover:border-stone-300 dark:border-stone-800 dark:bg-[#141B18]">
+                            <div className="text-center">
                                 {editMode[cus.id] ? (
                                     <>
                                         <motion.img
@@ -376,81 +374,73 @@ const StaffAccounts: React.FC = () => {
                                             value={editingRows[cus.id]?.address ?? cus.address}
                                             onChange={(e) => handleEditChange(cus.id, "address", e.target.value)}
                                         />
+                                        <label className="block text-gray-600 sm:text-sm text-[12px] m-1 text-justify">Vai trò</label>
+                                        <select
+                                            className="w-full border p-2 rounded sm:text-sm text-[12px]"
+                                            value={editingRows[cus.id]?.role ?? cus.role ?? "staff"}
+                                            onChange={(e) => handleEditChange(cus.id, "role", e.target.value)}
+                                        >
+                                            <option value="staff">Staff</option>
+                                            <option value="admin">Admin</option>
+                                        </select>
 
                                         <CHangePassword_Profile userId={cus.id} onSave={handleChangePasswordInStaffAccounts} />
 
                                     </>
                                 ) : (
-                                    <>
-                                        <div className={`bg-green-400/20 py-2 rounded-md ${cus.status === 'BLOCKED' ? 'bg-red-400/20' : ''}
-                                     ${cus.status === 'DEACTIVATED' ? 'bg-orange-400/20' : ''}
-                                    `}>
-                                            <img src={cus.imageUrl} alt="Ảnh" className={`sm:w-24 sm:h-24 w-16 h-16 mx-auto rounded-full object-cover outline outline-green-500 ${cus.status === 'BLOCKED' ? 'outline-red-500' : ''}
-                                            ${cus.status === 'DEACTIVATED' ? 'outline-orange-500' : ''}
-                                        `} />
+                                    <div className="text-left">
+                                        <div className="flex items-center gap-3.5 pb-4 border-b border-stone-100 dark:border-stone-800">
+                                            <img src={cus.imageUrl} alt="Ảnh" className="h-14 w-14 rounded-full object-cover border border-stone-200 dark:border-stone-700 flex-shrink-0" />
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">{cus.name}</p>
+                                                <p className="text-xs uppercase tracking-wider text-[#9A7B3A] dark:text-[#C5A059]">{cus.role || 'staff'}</p>
+                                            </div>
                                         </div>
 
-                                        <div className="text-start sm:h-[126px] h-[120px]" style={{ lineHeight: "1.9" }}>
-                                            <p className="sm:text-lg text-[14px] font-semibold">{cus.name}</p>
-                                            <p className=" text-gray-400 sm:text-[14px] text-[12px] sm:line-clamp-none line-clamp-1">Email: {cus.email}</p>
-                                            <p className=" text-gray-400 sm:text-[14px] text-[12px]">Sdt: {cus.phone}</p>
-                                            <p className=" text-gray-400 sm:text-[14px] text-[12px] line-clamp-2">Địa chỉ: {cus.address}</p>
-
+                                        <div className="mt-3.5 space-y-1.5 text-xs text-stone-600 dark:text-stone-400">
+                                            <p className="truncate"><span className="text-stone-400">Email:</span> {cus.email}</p>
+                                            <p className="tabular-nums"><span className="text-stone-400">SĐT:</span> {cus.phone}</p>
+                                            <p className="truncate"><span className="text-stone-400">Địa chỉ:</span> {cus.address}</p>
                                         </div>
-                                    </>
-
-
-
+                                    </div>
                                 )}
-                                <p className={`mt-2 px-2 py-1 rounded-2xl text-sm ${cus.status === "ACTIVATE" ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}`}>
-                                    <span className="animate-ping" style={{
-                                        width: "8px",
-                                        marginRight: "10px",
-                                        height: "8px",
-                                        borderRadius: "50%",
-                                        display: "inline-block",
-                                        backgroundColor: cus.status === "ACTIVATE" ? "#10B981" : "#EF4444",
-                                    }}></span>{cus.status === "ACTIVATE"
-                                        ? "Đang hoạt động"
-                                        : cus.status === "BLOCKED"
-                                            ? "Tài khoản bị khóa"
-                                            : "Ngừng hoạt động"}
-                                </p>
-                                <div className="mt-4 flex justify-center gap-2">
-                                    {editMode[cus.id] ? (
-                                        <>
-                                            <motion.button whileHover={{ scale: 1.1 }} onClick={() => handleSaveCus(cus.id)} className="sm:px-4 sm:py-2 p-1 sm:text-sm text-[12px] bg-blue-200 text-white rounded hover:bg-blue-500">Lưu</motion.button>
-                                            <motion.button whileHover={{ scale: 1.1 }} onClick={() => handleCancelEdit(cus.id)} className="sm:px-4 sm:py-2 p-1 sm:text-sm text-[12px] bg-gray-200 text-white rounded hover:bg-gray-500">Hoàn Tác</motion.button>
+                                <div className="mt-4 flex items-center justify-between pt-3 border-t border-stone-100 dark:border-stone-800">
+                                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${cus.status === "ACTIVATE" ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300" : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300"}`}>
+                                        <span className={`h-1.5 w-1.5 rounded-full ${cus.status === "ACTIVATE" ? "bg-emerald-500" : "bg-rose-500"}`} />
+                                        {cus.status === "ACTIVATE"
+                                            ? "Đang hoạt động"
+                                            : cus.status === "BLOCKED"
+                                                ? "Đã khóa"
+                                                : "Ngừng hoạt động"}
+                                    </span>
 
-
-                                            {cus.status === "ACTIVATE" && user?.roles === "admin" && (
-                                                <motion.button whileHover={{ scale: 1.1 }} title="Ngừng hoạt động tạm thời" onClick={() => handleDeactivate(cus.id)} className="sm:px-4 sm:py-2 p-1 bg-red-200 text-white rounded hover:bg-red-500"><ContentPasteOffOutlined /></motion.button>
-                                            )}
-
-                                            {(cus.status === "DEACTIVATED" || cus.status === "BLOCKED") && (
-                                                <motion.button whileHover={{ scale: 1.1 }} title="Kích hoạt tài khoản" onClick={() => handleActivate(cus.id)} className="sm:px-4 sm:py-2 p-1 bg-green-200 text-white rounded hover:bg-green-500"><ContentPasteOutlined /></motion.button>
-                                            )}
-
-                                        </>
-                                    ) : (
-                                        <div className="flex flex-col w-full">
-                                            {
-                                                user?.roles === "admin" && (
-                                                    <div className='flex sm:gap-3 gap-1 mb-3'>
-                                                        <motion.button whileHover={{ scale: 1.1 }} title='Khóa tài khoản khách hàng' onClick={() => handleBlock(cus.id)} className="sm:px-5 sm:py-1 px-2 py-2  bg-orange-300 text-white rounded hover:bg-orange-500"><Ban className="sm:w-5 sm:h-5 w-4 h-4" /></motion.button>
-                                                        <motion.button whileHover={{ scale: 1.1 }} title='Xóa khách hàng' onClick={() => handleDeleted(cus.id)} className="sm:px-5 sm:py-1 px-2 py-2 bg-red-300 text-white rounded hover:bg-red-500"><Trash2 className="sm:w-5 sm:h-5 w-4 h-4" /></motion.button>
-                                                    </div>
-                                                )
-                                            }
-
-                                            <motion.button onClick={() => handleEdit(cus.id)} className="sm:px-3 sm:py-2 p-1 bg-blue-300 text-white rounded hover:bg-blue-500 flex items-center justify-center gap-2"><Edit3 className="sm:w-5 sm:h-5 w-4 h-4" /> Chỉnh sửa</motion.button>
-
-                                        </div>
-
-                                    )}
+                                    <div className="flex items-center gap-1.5">
+                                        {editMode[cus.id] ? (
+                                            <>
+                                                <button onClick={() => handleSaveCus(cus.id)} className="rounded-md bg-[#1B4332] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#143326]">Lưu</button>
+                                                <button onClick={() => handleCancelEdit(cus.id)} className="rounded-md border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300">Hủy</button>
+                                                {cus.status === "ACTIVATE" && user?.roles === "admin" && (
+                                                    <button title="Ngừng hoạt động" onClick={() => handleDeactivate(cus.id)} className="rounded-md border border-stone-200 p-1.5 text-amber-600 hover:bg-amber-50 dark:border-stone-700"><ContentPasteOffOutlined fontSize="small" /></button>
+                                                )}
+                                                {(cus.status === "DEACTIVATED" || cus.status === "BLOCKED") && (
+                                                    <button title="Kích hoạt" onClick={() => handleActivate(cus.id)} className="rounded-md border border-stone-200 p-1.5 text-emerald-600 hover:bg-emerald-50 dark:border-stone-700"><ContentPasteOutlined fontSize="small" /></button>
+                                                )}
+                                            </>
+                                        ) : (
+                                            <>
+                                                <button title="Chỉnh sửa" onClick={() => handleEdit(cus.id)} className="rounded-md border border-stone-200 p-1.5 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"><Edit3 className="w-3.5 h-3.5" /></button>
+                                                {user?.roles === "admin" && (
+                                                    <>
+                                                        <button title="Khóa tài khoản" onClick={() => handleBlock(cus.id)} className="rounded-md border border-stone-200 p-1.5 text-amber-600 hover:bg-amber-50 dark:border-stone-700"><Ban className="w-3.5 h-3.5" /></button>
+                                                        <button title="Xóa tài khoản" onClick={() => handleDeleted(cus.id)} className="rounded-md border border-stone-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-stone-700"><Trash2 className="w-3.5 h-3.5" /></button>
+                                                    </>
+                                                )}
+                                            </>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
-                        </motion.div>
+                        </div>
                     ))}
 
                 </div>
@@ -460,10 +450,10 @@ const StaffAccounts: React.FC = () => {
 
 
             {/* Phân trang */}
-            {paginatedServices.length > 0 && (
+            {filteredCus.length > pageSize && (
                 <div className="flex justify-center mt-6">
                     <Pagination
-                        count={Math.ceil(cus.length / pageSize)}
+                        count={Math.ceil(filteredCus.length / pageSize)}
                         page={currentPage}
                         onChange={handleChangePage}
                         color="primary"
@@ -471,7 +461,7 @@ const StaffAccounts: React.FC = () => {
                 </div>
             )}
 
-        </motion.div>
+        </div>
     );
 };
 

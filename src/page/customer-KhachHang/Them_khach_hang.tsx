@@ -208,162 +208,88 @@ const AddCustomerForm: React.FC = () => {
     };
 
     return (
-        <motion.div initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="flex flex-col items-center sm:p-6 justify-center w-full md:h-full dark:text-white mb-10 sm:mt-0 mt-6">
+        <div className="w-full pb-16">
             <ToastContainer />
-            <form onSubmit={handleSubmit} className="w-full h-full max-w-full bg-white dark:bg-gray-800 backdrop-blur-lg p-6 rounded-2xl shadow-xl border border-white/20 mt-6 md:mt-0 sm:mb-6">
-                <div className="mb-6">
-                    <h1 className="text-lg sm:text-2xl font-semibold mb-4">Đăng ký khách hàng mới ✨</h1>
-                    <p className="mb-20">Vui lòng điền thông tin để đăng ký người dùng.</p>
-                </div>
-                <div className="flex justify-around gap-6 flex-col md:flex-row">
-                    <div className="md:w-[70%]">
-                        <div className="outline rounded-2xl outline-1 shadow-lg outline-gray-300 px-4 py-6 bg-gradient-to-br from-purple-800 via-blue-800 to-black">
-                            <div className="flex items-center gap-10">
-                                <label
-                                    htmlFor="file-upload"
-                                    className="relative flex flex-col items-center justify-center w-16 h-16 sm:w-24 sm:h-24 border-2 border-dashed rounded-full cursor-pointer bg-white/20 hover:bg-white/30 transition-all duration-300
-                                    outline outline-1 outline-gray-200
-                                    "
-                                >
-                                    {!imagePreview ? (
-                                        <>
-                                            <CloudUpload className="text-gray-400 dark:text-gray-200" fontSize="large" />
-                                        </>
-                                    ) : (
-                                        <img src={imagePreview} alt="Xem trước" className="w-full h-full object-cover rounded-full" />
-                                    )}
-                                    <input id="file-upload" type="file" name="avatar" onChange={handleFileChange} accept="image/*" className="hidden" />
-                                </label>
 
-                                <div className="">
-                                    <p className="sm:text-[16px] text-[12px] text-gray-400">{formData.phone}</p>
-                                    <p className="sm:text-[16px] text-[12px] text-gray-400">{formData.email}</p>
-                                </div>
-                            </div>
-                            <div className="mt-10 ml-3">
-                                <div className="flex items-center sm:gap-8 gap-3">
-                                    <p className="sm:text-[16px] text-[12px] text-gray-400 ">{formData.name}</p>
-                                    {formData.description === 'Đồng' && (
-                                        <p className="text-gray-400 sm:text-[16px] text-[12px]">Thành viên:
-                                            <span className='px-4 py-1 ml-2 bg-orange-600 rounded-full text-white'>{formData.description} 🥑</span>
-                                        </p>
-                                    )}
-                                    {formData.description === 'Bạc' && (
-                                        <p className="text-gray-400 sm:text-[16px] text-[12px]">Hội viên:
-                                            <span className='px-4 py-1 ml-2  bg-slate-400 rounded-full text-white'>{formData.description} 🥑</span>
-                                        </p>
-                                    )}
-                                    {formData.description === 'Vàng' && (
-                                        <p className="text-gray-400 sm:text-[16px] text-[12px]">Hội viên:
-                                            <span className='px-4 py-1 ml-2  bg-yellow-400 rounded-full text-white'>{formData.description} 🥑</span></p>
-                                    )}
-                                    {formData.description === 'Kim Cương' && (
-                                        <p className="text-gray-400 sm:text-[16px] text-[12px]">Hội viên:
-                                            <span className='px-4 py-1 ml-2  bg-emerald-400 rounded-full text-white'>{formData.description} 🥑</span></p>
-                                    )}
-                                    {formData.description === 'VIP' && (
-                                        <p className="text-gray-400 sm:text-[16px] text-[12px]">Hội viên:
-                                            <span className='px-4 py-1 ml-2 bg-gradient-to-br from-purple-900 via-blue-900 to-black rounded-full text-white'>{formData.description} 🥑</span></p>
-                                    )}
-                                    {formData.description === 'VIP++' && (
-                                        <p className="text-gray-400 sm:text-[16px] text-[12px]">Hội viên:
-                                            <span className='px-4 py-1 ml-2 
-                                           bg-gradient-to-br text-[12px] from-yellow-500 via-blue-500 to-black rounded-full text-white'>{formData.description} 🥑</span>
-                                        </p>
-                                    )}
-                                </div>
+            <div className="mb-6">
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+                    Thêm khách hàng mới
+                </h2>
+                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                    Điền thông tin hồ sơ để tạo tài khoản hội viên cho khách hàng.
+                </p>
+            </div>
 
-                                <p className="sm:text-[16px] text-[12px] mt-2 text-gray-400">{new Date().getDate() + '/' + (new Date().getMonth() + 1) + '/' + new Date().getFullYear()}</p>
-                                <p className="sm:text-[16px] text-[12px] mt-2 text-gray-400">{formData.address}</p>
-                            </div>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                {/* Left 2/3: Customer Details */}
+                <div className="lg:col-span-2 rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-6 space-y-5">
+                    <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 pb-3 border-b border-stone-100 dark:border-stone-800">
+                        Thông tin khách hàng
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Họ và tên
+                            </label>
+                            <input
+                                name="name"
+                                placeholder="Nguyễn Thị Lan"
+                                value={formData.name}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                                required
+                            />
+                            {errors.name && <p className="mt-1 text-xs text-rose-500">{errors.name}</p>}
                         </div>
 
-                        {/* Hiển thị lỗi nếu có */}
-                        {message && <p className="mt-4 mb-4 text-center text-red-500 text-sm">{message}</p>}
-                    </div>
-                    {/* Upload avatar */}
+                        <div>
+                            <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Số điện thoại
+                            </label>
+                            <input
+                                name="phone"
+                                type="text"
+                                placeholder="0988111222"
+                                value={formData.phone}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm tabular-nums focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                                required
+                            />
+                            {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone}</p>}
+                        </div>
 
-
-                    <div className="w-full">
-                        {/* Email */}
-                        <div className="mb-4">
+                        <div>
+                            <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Email
+                            </label>
                             <input
                                 name="email"
                                 type="email"
-                                placeholder="Email"
+                                placeholder="khachhang@gmail.com"
+                                value={formData.email}
                                 onChange={handleChange}
                                 onBlur={handleBlur}
-                                className="w-full p-3 bg-white/60 dark:bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
                                 required
                             />
-                            {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+                            {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email}</p>}
                         </div>
 
-                        {/* Name & Phone */}
-                        <div className="mb-4 flex flex-col sm:flex-row gap-4">
-                            <div className="w-full sm:w-1/2">
-                                <input
-                                    name="name"
-                                    placeholder="Tên"
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    className="w-full p-3 bg-white/60 dark:bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    required
-                                />
-                                {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
-                            </div>
-
-                            <div className="w-full sm:w-1/2">
-                                <input
-                                    name="phone"
-                                    type="text"
-                                    placeholder="Số điện thoại"
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    className="w-full p-3 bg-white/60 dark:bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    required
-                                />
-                                {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
-                            </div>
-
-                        </div>
-
-                        {/* Password */}
-                        <div className="mb-4 flex flex-col">
-                            <i className="text-[14px] text-gray-400">(Lưu ý: Mật khẩu sẽ được mặc định "Na12345678!" nếu để trống.)</i>
-                            <input
-                                name="password"
-                                type="password"
-                                placeholder="Mật khẩu"
-                                onChange={handleChange}
-                                className="w-full p-3 bg-white/60 dark:bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            // required
-                            />
-                        </div>
-
-                        {/* Address */}
-                        <div className="mb-4">
-                            <textarea
-                                name="address"
-                                placeholder="Địa chỉ"
-                                onChange={handleChange}
-                                className="w-full p-3 bg-white/60 dark:bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-32 resize-none"
-                                required
-                            ></textarea>
-                        </div>
-
-                        {/* Loại khách hàng */}
-                        <div className="mb-4">
+                        <div>
+                            <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Hạng hội viên
+                            </label>
                             <select
                                 name="description"
+                                value={formData.description}
                                 onChange={handleChange}
-                                className="w-[50%] p-3 sm:text-[16px] bg-white/60 dark:bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
                                 required
                             >
-                                <option value="">Chọn loại khách hàng</option>
+                                <option value="">-- Chọn hạng hội viên --</option>
                                 <option value="Đồng">Đồng</option>
                                 <option value="Bạc">Bạc</option>
                                 <option value="Vàng">Vàng</option>
@@ -372,24 +298,107 @@ const AddCustomerForm: React.FC = () => {
                                 <option value="VIP++">VIP ++</option>
                             </select>
                         </div>
-
-                        <div className="w-full mt-6">
-                            {/* Nút đăng ký */}
-                            <button
-                                type="submit"
-                                className={`sm:w-[40%] w-full ${isLoading ? "bg-gray-400" : "bg-blue-500 hover:bg-blue-600"} text-white p-3 rounded-md transition duration-200`}
-                                disabled={isLoading}
-                            >
-                                {isLoading ? "Đang xử lý..." : "Đăng ký"}
-                            </button>
-                        </div>
-
                     </div>
 
+                    <div>
+                        <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                            Mật khẩu <span className="text-stone-400 font-normal">(Mặc định &quot;Na12345678!&quot; nếu để trống)</span>
+                        </label>
+                        <input
+                            name="password"
+                            type="password"
+                            placeholder="Nhập mật khẩu hoặc để trống..."
+                            value={formData.password}
+                            onChange={handleChange}
+                            className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                            Địa chỉ
+                        </label>
+                        <textarea
+                            name="address"
+                            rows={2}
+                            placeholder="Số nhà, đường, quận/huyện..."
+                            value={formData.address}
+                            onChange={handleChange}
+                            className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white resize-none"
+                            required
+                        />
+                    </div>
+
+                    <div className="flex justify-end pt-3 border-t border-stone-100 dark:border-stone-800">
+                        <button
+                            type="submit"
+                            className={`px-6 py-2.5 rounded-lg text-xs font-medium text-[#FAF8F5] transition ${
+                                isLoading ? "bg-stone-400 cursor-not-allowed" : "bg-[#1B4332] hover:bg-[#143326]"
+                            }`}
+                            disabled={isLoading}
+                        >
+                            {isLoading ? "Đang xử lý..." : "Thêm khách hàng"}
+                        </button>
+                    </div>
                 </div>
 
+                {/* Right 1/3: Membership Card Preview & Avatar Upload */}
+                <div className="space-y-5">
+                    <div className="rounded-xl border border-stone-200/80 bg-[#1B4332] p-5 text-[#FAF8F5]">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#C5A059]">
+                                SPA Royal Member
+                            </span>
+                            {formData.description && (
+                                <span className="rounded-full border border-[#C5A059]/40 bg-[#C5A059]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#E5C98B]">
+                                    {formData.description}
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="mt-5 flex items-center gap-4">
+                            <label
+                                htmlFor="file-upload"
+                                title="Chọn ảnh đại diện"
+                                className="relative flex h-16 w-16 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border border-dashed border-white/40 bg-white/10 transition hover:bg-white/20"
+                            >
+                                {!imagePreview ? (
+                                    <CloudUpload className="text-white/80" fontSize="medium" />
+                                ) : (
+                                    <img src={imagePreview} alt="Xem trước" className="h-full w-full rounded-full object-cover" />
+                                )}
+                                <input id="file-upload" type="file" name="avatar" onChange={handleFileChange} accept="image/*" className="hidden" />
+                            </label>
+
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold truncate">
+                                    {formData.name || "Tên khách hàng"}
+                                </p>
+                                <p className="text-xs text-stone-300 tabular-nums truncate">
+                                    {formData.phone || "Chưa có SĐT"}
+                                </p>
+                                <p className="text-[11px] text-stone-300/80 truncate">
+                                    {formData.email || "Chưa có email"}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-stone-300">
+                            <span className="truncate max-w-[180px]">{formData.address || "Chưa có địa chỉ"}</span>
+                            <span className="tabular-nums flex-shrink-0">
+                                {new Date().getDate()}/{new Date().getMonth() + 1}/{new Date().getFullYear()}
+                            </span>
+                        </div>
+
+                        {message && <p className="mt-3 text-xs text-amber-300">{message}</p>}
+                    </div>
+
+                    <p className="text-xs text-stone-500 dark:text-stone-400 px-1">
+                        Nhấn vào khung tròn trên thẻ hội viên để tải lên ảnh đại diện khách hàng.
+                    </p>
+                </div>
             </form>
-        </motion.div>
+        </div>
     );
 }
 

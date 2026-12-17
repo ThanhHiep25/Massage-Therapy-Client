@@ -1,5 +1,6 @@
 import axios from "axios";
 import { DiscountCodeRequest } from "../interface/DiscountCode_interface";
+import { DEMO_MODE, getDemoDb, nextId, saveDemoDb } from "../mock/demoData";
 
 // Khởi tạo axios instance
 const api = axios.create({
@@ -10,6 +11,17 @@ const api = axios.create({
 
 // thêm mã giảm giá
 export const addDiscountCode = async (discountCode: DiscountCodeRequest) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    const newCode = {
+      discountCodeId: nextId(db.discountCodes),
+      ...discountCode,
+      status: "ACTIVE",
+    };
+    db.discountCodes.unshift(newCode);
+    saveDemoDb(db);
+    return newCode;
+  }
   try {
     const response = await api.post("/discount-code/create", discountCode);
     return response.data;
@@ -24,6 +36,7 @@ export const addDiscountCode = async (discountCode: DiscountCodeRequest) => {
 
 // Lấy danh sách mã giảm giá
 export const getDiscountCodes = async () => {
+  if (DEMO_MODE) return getDemoDb().discountCodes;
   try {
     const response = await api.get("/discount-code/all");
     return response.data;
@@ -38,6 +51,9 @@ export const getDiscountCodes = async () => {
 
 // Lấy mã giảm giá them code
 export const getDiscountCodeByCode = async (code: string) => {
+  if (DEMO_MODE) {
+    return getDemoDb().discountCodes.find((d) => d.code.toLowerCase() === code.toLowerCase()) || null;
+  }
   try {
     const response = await api.get(`/discount-code/code/${code}`);
     return response.data;

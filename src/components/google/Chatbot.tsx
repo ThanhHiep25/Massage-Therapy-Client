@@ -6,6 +6,7 @@ import { Spa } from "@mui/icons-material";
 import { LoaderCircleIcon } from "lucide-react";
 import { getServiceSPA } from "../../service/apiService";
 import { ServiceFull } from "../../interface/ServiceSPA_interface";
+import { DEMO_MODE } from "../../mock/demoData";
 
 const API_URL = import.meta.env.VITE_API_URL
 const API_KEY = import.meta.env.VITE_API_KEY_CHAT
@@ -82,20 +83,21 @@ const Chatbot: React.FC = () => {
             const serviceDetailsElements = spaServices.map((service, index) => (
                 <div
                     key={index}
-                    className="bg-white/80 dark:bg-gray-900 p-4 rounded-lg mb-4 shadow-sm border border-gray-300 dark:border-gray-700 outline outline-1 outline-gray-400"
+                    className="bg-white dark:bg-[#141B18] p-4 rounded-xl mb-3 border border-stone-200/80 dark:border-stone-800"
                 >
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                         <img
                             src={service.images[0]}
-                            alt="spa-massage"
-                            className="w-full sm:w-[140px] h-[90px] object-cover rounded-md flex-shrink-0"
+                            alt={service.name}
+                            className="w-full sm:w-[132px] h-[88px] object-cover rounded-lg flex-shrink-0 border border-stone-200/70 dark:border-stone-800"
                         />
-                        <div className="text-justify w-full">
-                            <h3 className="text-lg font-bold text-purple-700 dark:text-purple-300">
+                        <div className="w-full space-y-1">
+                            <h3 className="text-base font-semibold text-[#1B4332] dark:text-[#C5A059]">
                                 {service.name}
                             </h3>
-                            <p className="text-gray-700 dark:text-gray-300">
-                                <strong>Thời gian:</strong> {service.duration} phút
+                            <p className="text-xs text-stone-600 dark:text-stone-300">
+                                <span className="font-medium">Thời gian:</span>{" "}
+                                <span className="font-mono tabular-nums">{service.duration}</span> phút
                             </p>
                             <p className="text-gray-700 dark:text-gray-300">
                                 <strong>Giá:</strong> {service.price.toLocaleString()}đ
@@ -129,20 +131,21 @@ const Chatbot: React.FC = () => {
             const serviceDetailsElements = matchingServices.map((service, index) => (
                 <div
                     key={index}
-                    className="bg-white/80 dark:bg-gray-900 p-4 rounded-lg mb-4 shadow-sm border border-gray-300 dark:border-gray-700 outline outline-1 outline-gray-400"
+                    className="bg-white dark:bg-[#141B18] p-4 rounded-xl mb-3 border border-stone-200/80 dark:border-stone-800"
                 >
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                         <img
                             src={service.images[0]}
-                            alt="spa-massage"
-                            className="w-full sm:w-[140px] h-[90px] object-cover rounded-md flex-shrink-0"
+                            alt={service.name}
+                            className="w-full sm:w-[132px] h-[88px] object-cover rounded-lg flex-shrink-0 border border-stone-200/70 dark:border-stone-800"
                         />
-                        <div className="text-justify w-full">
-                            <h3 className="text-lg font-bold text-purple-700 dark:text-purple-300">
+                        <div className="w-full space-y-1">
+                            <h3 className="text-base font-semibold text-[#1B4332] dark:text-[#C5A059]">
                                 {service.name}
                             </h3>
-                            <p className="text-gray-700 dark:text-gray-300">
-                                <strong>Thời gian:</strong> {service.duration} phút
+                            <p className="text-xs text-stone-600 dark:text-stone-300">
+                                <span className="font-medium">Thời gian:</span>{" "}
+                                <span className="font-mono tabular-nums">{service.duration}</span> phút
                             </p>
                             <p className="text-gray-700 dark:text-gray-300">
                                 <strong>Giá:</strong> {service.price.toLocaleString()}đ
@@ -165,11 +168,30 @@ const Chatbot: React.FC = () => {
             return;
         }
 
-        if (!checkSpaRelated(input)) {
+        if (!DEMO_MODE && !checkSpaRelated(input)) {
             setMessages((prev) => [...prev, {
                 role: "assistant",
                 content: "⚠ Xin lỗi, tôi chỉ hỗ trợ các câu hỏi liên quan đến **spa massage trị liệu**."
             }]);
+            setLoading(false);
+            return;
+        }
+
+        if (DEMO_MODE && (!API_URL || !API_KEY)) {
+            const matched = spaServices.filter((s) =>
+                s.name.toLowerCase().includes(input.toLowerCase()) ||
+                s.description.toLowerCase().includes(input.toLowerCase())
+            );
+            const listText = (matched.length ? matched : spaServices.slice(0, 3))
+                .map((s) => `- **${s.name}** (${s.duration} phút - ${s.price.toLocaleString("vi-VN")} VND): ${s.description}`)
+                .join("\n");
+            setMessages((prev) => [
+                ...prev,
+                {
+                    role: "assistant",
+                    content: `Xin chào! Tôi là trợ lý ảo **SPA Royal** (Chế độ Demo).\n\nDưới đây là một số gợi ý dịch vụ nổi bật dành cho bạn:\n${listText}\n\nBạn có thể nhập **"Tất cả dịch vụ"** để xem đầy đủ chi tiết từng liệu trình nhé!`,
+                },
+            ]);
             setLoading(false);
             return;
         }
@@ -256,20 +278,41 @@ const Chatbot: React.FC = () => {
 
 
     return (
-        <div className="relative w-full min-h-screen px-4 sm:px-8 lg:px-16 flex flex-col sm:flex-row items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-black">
+        <div className="min-h-screen w-full bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-900 dark:text-stone-100 px-4 py-6 sm:px-8 flex items-center justify-center">
+            <div className="w-full max-w-4xl mx-auto rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] shadow-sm overflow-hidden flex flex-col h-[86vh]">
+                {/* Header */}
+                <div className="flex items-center justify-between border-b border-stone-200/80 dark:border-stone-800 px-6 py-4">
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4332]/10 text-[#1B4332] dark:bg-[#C5A059]/15 dark:text-[#C5A059]">
+                            <Spa fontSize="small" />
+                        </div>
+                        <div>
+                            <h2 className="text-base font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+                                Trợ lý tư vấn Spa Royal
+                            </h2>
+                            <p className="text-xs text-stone-500 dark:text-stone-400">
+                                Hỏi về liệu trình, thời gian thực hiện và bảng giá dịch vụ
+                            </p>
+                        </div>
+                    </div>
+                </div>
 
-            <motion.div className="w-full sm:w-[90vw] mx-auto p-6 bg-white/20 rounded-xl shadow-lg border border-gray-200 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 dark:bg-gray-800 dark:border-gray-500">
-                <h2 className="text-xl font-semibold text-center mb-4 flex justify-center items-center gap-2">
-                    <Spa fontSize="large" className="animate-bounce" />
-                    Chatbot Spa Massage Trị liệu
-                </h2>
-
-                <div className="overflow-y-auto p-4 rounded-lg space-y-3 dark:bg-gray-800" style={{ maxHeight: "70vh", minHeight: "200px" }}>
+                {/* Messages */}
+                <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3 bg-[#FAF8F5]/50 dark:bg-[#0F1412]/50">
                     {messages.slice(1).map((msg, idx) => (
-                        <div key={idx} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                            {msg.role === "assistant" && <FaRobot className="text-blue-500 mt-2 mr-2" />}
-                            <div className={`px-4 py-2 rounded-xl text-black dark:text-white ${msg.role === "user" ? "bg-blue-500" : "bg-white/20 dark:bg-black"}`}
-                                style={{ maxWidth: "85%", whiteSpace: "pre-wrap", wordBreak: "break-word" }}
+                        <div key={idx} className={`flex items-start gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                            {msg.role === "assistant" && (
+                                <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1B4332]/10 text-[#1B4332] dark:bg-[#C5A059]/15 dark:text-[#C5A059]">
+                                    <FaRobot className="h-3.5 w-3.5" />
+                                </div>
+                            )}
+                            <div
+                                className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
+                                    msg.role === "user"
+                                        ? "bg-[#1B4332] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412]"
+                                        : "bg-white dark:bg-[#141B18] border border-stone-200/80 dark:border-stone-800 text-stone-800 dark:text-stone-100"
+                                }`}
+                                style={{ maxWidth: "82%", whiteSpace: "pre-wrap", wordBreak: "break-word" }}
                             >
                                 {msg.jsxContent ? (
                                     msg.jsxContent
@@ -282,7 +325,7 @@ const Chatbot: React.FC = () => {
                                                 updated[idx + 1].expanded = true;
                                                 setMessages(updated);
                                             }}
-                                            className="text-blue-300 underline text-sm mt-1"
+                                            className="text-[#1B4332] dark:text-[#C5A059] underline text-xs font-medium mt-1.5"
                                         >
                                             Xem thêm
                                         </button>
@@ -291,37 +334,24 @@ const Chatbot: React.FC = () => {
                                     <div dangerouslySetInnerHTML={{ __html: marked.parse(msg.content) }} />
                                 )}
                             </div>
-                            {msg.role === "user" && <FaUser className="text-gray-600 mt-2 ml-2" />}
+                            {msg.role === "user" && (
+                                <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+                                    <FaUser className="h-3 w-3" />
+                                </div>
+                            )}
                         </div>
-
                     ))}
                     <div ref={messagesEndRef} />
                 </div>
 
-
-                {/* Nhập tin nhắn */}
-                <div className=" relative flex items-center gap-2 mt-4">
-                    <textarea
-                        ref={textareaRef}
-                        value={input}
-                        onChange={handleInputChange}
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter" && !e.shiftKey) {
-                                e.preventDefault();
-                                sendMessage();
-                            }
-                        }}
-                        placeholder="Nhập câu hỏi..."
-                        className="flex-1 border p-3 rounded-lg resize-none overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800"
-                        disabled={loading}
-                        rows={1}
-                    />
+                {/* Input */}
+                <div className="relative border-t border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] p-4">
                     {showSuggestions && suggestions.length > 0 && (
-                        <div className="absolute bottom-full left-0 bg-white/80 border border-gray-300 rounded-md shadow-md mt-1 w-[50%] mb-3 dark:bg-gray-800 dark:border-gray-700">
+                        <div className="absolute bottom-full left-4 right-4 sm:right-auto sm:w-96 bg-white dark:bg-[#141B18] border border-stone-200/80 dark:border-stone-800 rounded-xl shadow-lg mb-2 max-h-52 overflow-y-auto">
                             {suggestions.map((suggestion) => (
                                 <div
                                     key={suggestion.id}
-                                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer dark:hover:bg-gray-700"
+                                    className="px-4 py-2.5 text-sm text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer transition-colors"
                                     onClick={() => handleSuggestionClick(suggestion)}
                                 >
                                     {suggestion.name}
@@ -329,16 +359,33 @@ const Chatbot: React.FC = () => {
                             ))}
                         </div>
                     )}
-                    <button
-                        onClick={sendMessage}
-                        disabled={loading}
-                        className="bg-blue-600 text-white p-3 rounded-lg flex items-center disabled:bg-gray-400 transition-all"
-                    >
-                        {loading ? <LoaderCircleIcon className="animate-spin" /> : <FaPaperPlane />}
-                    </button>
-
+                    <div className="flex items-end gap-2.5">
+                        <textarea
+                            ref={textareaRef}
+                            value={input}
+                            onChange={handleInputChange}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" && !e.shiftKey) {
+                                    e.preventDefault();
+                                    sendMessage();
+                                }
+                            }}
+                            placeholder="Nhập câu hỏi về dịch vụ spa..."
+                            className="flex-1 rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-4 py-2.5 text-sm text-stone-800 dark:text-stone-100 placeholder-stone-400 resize-none overflow-hidden focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                            disabled={loading}
+                            rows={1}
+                        />
+                        <button
+                            onClick={sendMessage}
+                            disabled={loading}
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B4332] hover:bg-[#143326] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] disabled:opacity-50 transition-colors"
+                            aria-label="Gửi tin nhắn"
+                        >
+                            {loading ? <LoaderCircleIcon className="h-4 w-4 animate-spin" /> : <FaPaperPlane className="h-3.5 w-3.5" />}
+                        </button>
+                    </div>
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 };

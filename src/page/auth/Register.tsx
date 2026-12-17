@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import axios from "axios";
-import { CloudUpload, Eye, EyeOff } from "lucide-react";
+import { ChevronLeft, CloudUpload, Eye, EyeOff } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
@@ -256,174 +256,172 @@ const RegisterForm: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full min-h-screen px-4 sm:px-8 lg:px-16 flex flex-col md:flex-row items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-black">
+    <div className="min-h-screen w-full bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-900 dark:text-stone-100 px-4 py-8 flex items-center justify-center">
       <ToastContainer />
+      <div className="w-full max-w-md space-y-4">
+        <button
+          type="button"
+          onClick={() => navigation(-1)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] px-3 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          Quay lại
+        </button>
 
-      {/* Nút quay lại */}
-      <div className="absolute top-10 left-5">
-        <a className="text-white hover:underline cursor-pointer" onClick={() => navigation(-1)}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-8 w-8 text-white"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </a>
-      </div>
-
-      {/* Hộp chứa nội dung */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="flex flex-col md:flex-row items-center justify-center w-full md:w-[80%] lg:w-[65%] bg-white/10 backdrop-blur-lg p-6 sm:p-8 md:p-10 rounded-2xl shadow-xl text-white border border-white/20"
-      >
-        {/* Nội dung chào mừng */}
-        <div className="hidden sm:flex flex-col  justify-center md:mr-10 text-center md:text-left">
-          <p className="text-3xl sm:text-[30px] font-bold tracking-wider">Chào mừng đến với Spa</p>
-          <p className="text-sm sm:text-lg text-justify text-gray-300 mt-2">Nơi thư giãn tuyệt đối với liệu pháp chăm sóc tự nhiên.</p>
-        </div>
-
-        {/* Form đăng ký */}
-        <form onSubmit={handleSubmit} className="w-full max-w-md sm:bg-white/10 sm:backdrop-blur-lg p-6 sm:p-8 rounded-2xl shadow-xl text-white sm:border  sm:border-white/20 mt-6 md:mt-0">
-          <div className="mb-6 text-center">
-            <p className="text-lg sm:text-[30px[ font-medium">Đăng ký tài khoản</p>
-            <p className="text-gray-200 text-sm">Vui lòng điền thông tin để đăng ký tài khoản.</p>
-          </div>
-
-          {!isOtpSent ? (
-            <>
-              {/* Upload avatar */}
-              <div className="mb-6 flex justify-center">
-                <label
-                  htmlFor="file-upload"
-                  className="relative flex flex-col items-center justify-center w-28 h-28 sm:w-32 sm:h-32 border-2 border-dashed rounded-full cursor-pointer bg-white/20 hover:bg-white/30 transition-all duration-300"
-                >
-                  {!imagePreview ? (
-                    <>
-                      <CloudUpload className="text-gray-300" fontSize="large" />
-                      <p className="text-xs text-gray-200 mt-1">Nhấn để tải ảnh</p>
-                    </>
-                  ) : (
-                    <img src={imagePreview} alt="Xem trước" className="w-full h-full object-cover rounded-full" />
-                  )}
-                  <input id="file-upload" type="file" name="avatar" onChange={handleFileChange} accept="image/*" className="hidden" />
-                </label>
-              </div>
-
-              {/* Hiển thị lỗi nếu có */}
-              {message && <p className="mt-4 mb-4 text-center text-red-300 text-sm">{message}</p>}
-
-              {/* Email */}
-              <div className="mb-4 text-sm">
-                <input
-                  name="email"
-                  type="email"
-                  placeholder="Email"
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  className="w-full p-3 bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-                {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email}</p>}
-              </div>
-
-              {/* Name & Phone */}
-              <div className="mb-4 flex flex-col sm:flex-row gap-4 text-sm">
-                <div className="w-full sm:w-1/2">
-                  <input
-                    name="name"
-                    placeholder="Tên"
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    className="w-full p-3 bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                  {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
-                </div>
-
-                <div className="w-full sm:w-1/2">
-                  <input
-                    name="phone"
-                    type="text"
-                    placeholder="Số điện thoại"
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    className="w-full p-3 bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                  {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
-                </div>
-
-              </div>
-
-              {/* Password */}
-              <div className="mb-4 text-sm">
-                <div className="relative">
-                  <input
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Mật khẩu"
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    className="w-full p-3 bg-white text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute top-6 right-3 transform -translate-y-1/2 text-gray-500"
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-
-                {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
-              </div>
-
-              {/* Nút đăng ký */}
-              <button
-                type="submit"
-                className={`w-full ${isLoading ? "bg-gray-400" : "bg-blue-500 text-sm hover:bg-blue-600"} text-white p-3 rounded-md transition duration-200`}
-                disabled={isLoading}
-              >
-                {isLoading ? "Đang xử lý..." : "Đăng ký"}
-              </button>
-            </>
-          ) : !isOtpVerified ? (
-            <>
-              {/* OTP Input */}
-              <div className="mb-4">
-                <input
-                  type="text"
-                  placeholder="Nhập OTP"
-                  value={otp}
-                  onChange={handleOtpChange}
-                  className="w-full p-3 border border-gray-300 text-black rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <button
-                onClick={handleVerifyOtp}
-                className={`w-full ${isLoading ? "bg-gray-400" : "bg-green-500 hover:bg-green-600"} text-white p-3 rounded-md transition duration-200`}
-                disabled={isLoading}
-              >
-                {isLoading ? "Đang xác thực..." : "Xác thực OTP"}
-              </button>
-            </>
-          ) : (
-            <div className="text-center mt-4">
-              <p className="text-green-500">Đăng ký hoàn tất! Bạn đã được đăng ký.</p>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="w-full rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] p-7 shadow-sm"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="mb-4">
+              <h1 className="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+                Đăng ký tài khoản
+              </h1>
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                Điền thông tin để tạo tài khoản nhân viên Spa Royal
+              </p>
             </div>
-          )}
 
-        </form>
-      </motion.div>
+            {!isOtpSent ? (
+              <>
+                <div className="flex justify-center pb-2">
+                  <label
+                    htmlFor="file-upload"
+                    className="relative flex flex-col items-center justify-center w-24 h-24 border-2 border-dashed border-stone-300 dark:border-stone-700 rounded-full cursor-pointer bg-[#FAF8F5] dark:bg-[#0F1412] hover:border-[#1B4332] dark:hover:border-[#C5A059] transition-colors overflow-hidden"
+                  >
+                    {!imagePreview ? (
+                      <>
+                        <CloudUpload className="h-5 w-5 text-stone-400" />
+                        <p className="text-[11px] text-stone-500 mt-1">Tải ảnh</p>
+                      </>
+                    ) : (
+                      <img src={imagePreview} alt="Xem trước" className="w-full h-full object-cover rounded-full" />
+                    )}
+                    <input id="file-upload" type="file" name="avatar" onChange={handleFileChange} accept="image/*" className="hidden" />
+                  </label>
+                </div>
+
+                {message && <p className="text-center text-rose-600 text-xs">{message}</p>}
+
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Email</label>
+                  <input
+                    name="email"
+                    type="email"
+                    placeholder="nhanvien@sparoyal.vn"
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                    required
+                  />
+                  {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Họ và tên</label>
+                    <input
+                      name="name"
+                      placeholder="Nguyễn Văn A"
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                      required
+                    />
+                    {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name}</p>}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Số điện thoại</label>
+                    <input
+                      name="phone"
+                      type="text"
+                      placeholder="09xxxxxxxx"
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm font-mono text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                      required
+                    />
+                    {errors.phone && <p className="mt-1 text-xs text-rose-600">{errors.phone}</p>}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Mật khẩu</label>
+                  <div className="relative">
+                    <input
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 pr-10 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-3 flex items-center text-stone-400 hover:text-stone-600"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  {errors.password && <p className="mt-1 text-xs text-rose-600">{errors.password}</p>}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-2.5 text-sm font-medium text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] disabled:opacity-50 transition-colors"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Đang xử lý..." : "Đăng ký"}
+                </button>
+              </>
+            ) : !isOtpVerified ? (
+              <>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Mã OTP</label>
+                  <input
+                    type="text"
+                    placeholder="Nhập mã OTP"
+                    value={otp}
+                    onChange={handleOtpChange}
+                    className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm font-mono text-stone-900 dark:text-stone-100 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                    required
+                  />
+                </div>
+                <button
+                  onClick={handleVerifyOtp}
+                  className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-2.5 text-sm font-medium text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] disabled:opacity-50 transition-colors"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Đang xác thực..." : "Xác thực OTP"}
+                </button>
+              </>
+            ) : (
+              <div className="text-center py-4">
+                <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                  Đăng ký hoàn tất! Đang chuyển hướng...
+                </p>
+              </div>
+            )}
+          </form>
+
+          <div className="mt-6 border-t border-stone-200/80 dark:border-stone-800 pt-4 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+            <span>Đã có tài khoản?</span>
+            <button
+              type="button"
+              onClick={() => navigation("/login")}
+              className="font-medium text-[#1B4332] dark:text-[#C5A059] hover:underline"
+            >
+              Đăng nhập
+            </button>
+          </div>
+        </motion.div>
+      </div>
     </div>
-
   );
 };
 

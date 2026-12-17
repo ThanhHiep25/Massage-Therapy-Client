@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Alert } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { ChevronLeft, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion'
 import { resetPassword, sendResetPassword } from '../../service/apiAuth';
 
@@ -143,99 +143,114 @@ const ForgotPassword: React.FC = () => {
     };
 
     return (
-        <div className="relative w-full min-h-screen px-4 sm:px-8 lg:px-16 flex flex-col sm:flex-row items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-black">
-            {/* Nút quay lại */}
-            <div className="absolute top-10 left-5" >
-                <a className="text-white hover:underline cursor-pointer" onClick={() => navigation(-1)}>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-8 w-8 text-white"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                    >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                    </svg>
-                </a>
-            </div>
-            <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="w-full max-w-md bg-white/10 backdrop-blur-lg p-8 rounded-2xl shadow-xl text-white border border-white/20">
-                <div>
-                    <h2 className="sm:text-2xl text-lg font-medium text-center mb-4">
-                        {step === 1 ? 'Quên mật khẩu' : 'Đặt lại mật khẩu'}
-                    </h2>
+        <div className="min-h-screen w-full bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-900 dark:text-stone-100 px-4 py-8 flex items-center justify-center">
+            <div className="w-full max-w-md space-y-4">
+                <button
+                    type="button"
+                    onClick={() => navigation(-1)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] px-3 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                >
+                    <ChevronLeft className="h-4 w-4" />
+                    Quay lại
+                </button>
 
-                    {error && <Alert severity="error" className="mb-4">{error}</Alert>}
-                    {success && <Alert severity="success" className="mb-4">{success}</Alert>}
+                <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="w-full rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] p-7 shadow-sm space-y-4"
+                >
+                    <div>
+                        <h1 className="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+                            {step === 1 ? 'Quên mật khẩu' : 'Đặt lại mật khẩu'}
+                        </h1>
+                        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                            {step === 1
+                                ? 'Nhập email đã đăng ký để nhận mã xác thực OTP'
+                                : 'Nhập mã OTP và mật khẩu mới cho tài khoản của bạn'}
+                        </p>
+                    </div>
+
+                    {error && <Alert severity="error">{error}</Alert>}
+                    {success && <Alert severity="success">{success}</Alert>}
 
                     {step === 1 && (
-                        <>
-                            <input
-                                name="email"
-                                type="email"
-                                placeholder="Email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="mb-4 w-full text-sm px-4 py-2 text-black border rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                disabled={loading}
-                            />
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Email
+                                </label>
+                                <input
+                                    name="email"
+                                    type="email"
+                                    placeholder="admin@sparoyal.vn"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                                    disabled={loading}
+                                />
+                            </div>
                             <button
-                                type='submit'
-                                className="w-full bg-blue-500 text-sm hover:bg-blue-600 text-white font-semibold py-2 rounded-md"
+                                type="submit"
+                                className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-2.5 text-sm font-medium text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] disabled:opacity-50 transition-colors"
                                 onClick={handleSendOtp}
                                 disabled={!email || loading}
                             >
-                                {loading ? 'Đang gửi...' : 'Gửi OTP'}
+                                {loading ? 'Đang gửi...' : 'Gửi mã OTP'}
                             </button>
-                        </>
+                        </div>
                     )}
 
                     {step === 2 && (
-                        <>
-                            <div className="flex flex-row items-center mb-4">
+                        <div className="space-y-4">
+                            <div>
+                                <div className="flex items-center justify-between mb-1.5">
+                                    <label className="block text-xs font-medium text-stone-600 dark:text-stone-300">
+                                        Mã OTP
+                                    </label>
+                                    <span className="text-xs font-mono font-medium text-rose-600 dark:text-rose-400">
+                                        {timer > 0 ? formatTime(timer) : 'OTP đã hết hạn'}
+                                    </span>
+                                </div>
                                 <input
                                     type="text"
-                                    placeholder="OTP"
+                                    placeholder="Nhập 6 số OTP"
                                     pattern="[0-9]{6}"
                                     value={otp}
                                     onChange={(e) => setOtp(e.target.value)}
-                                    className=" w-full px-4 py-2 text-black border rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                    className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm font-mono text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
                                     disabled={loading}
                                 />
+                            </div>
 
-                                <p className="text-red-400 text-center pl-4 mb-2 font-medium">
-                                    {timer > 0 ? `${formatTime(timer)}` : 'OTP đã hết hạn.'}
-                                </p>
+                            <div>
+                                <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                    Mật khẩu mới
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        placeholder="••••••••"
+                                        type={showPassword ? "text" : "password"}
+                                        value={newPassword}
+                                        onChange={handleNewPasswordChange}
+                                        disabled={loading}
+                                        className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 pr-10 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="absolute inset-y-0 right-3 flex items-center text-stone-400 hover:text-stone-600"
+                                    >
+                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
+                                </div>
+                                {newPasswordError && <p className="mt-1 text-xs text-rose-600">{newPasswordError}</p>}
+                            </div>
 
-                            </div>
-                            <div className="mb-3 text-sm">
-                                <div className="relative w-full">
-                                <input
-                                    placeholder="Mật khẩu mới"
-                                    type={showPassword ? "text" : "password"}
-                                    value={newPassword}
-                                    onChange={handleNewPasswordChange}
-                                    disabled={loading}
-                                    className="w-full px-4 py-4 text-black border rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none pr-10"
-                                />
+                            <div className="space-y-2.5">
                                 <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute top-7 right-3 transform -translate-y-1/2 text-gray-500"
-                                >
-                                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                                </button>
-                            </div>
-                             {newPasswordError && <p className="text-red-500 text-sm mb-2 mt-1">{newPasswordError}</p>}
-                            </div>
-                            
-                            <div className=" flex flex-col items-center">
-                                <button
-                                    type='submit'
-                                    className="w-full bg-blue-500 text-sm hover:bg-blue-600 text-white font-semibold py-2 rounded-md"
+                                    type="submit"
+                                    className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-2.5 text-sm font-medium text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] disabled:opacity-50 transition-colors"
                                     onClick={handleResetPassword}
                                     disabled={!otp || !newPassword || timer === 0 || loading}
                                 >
@@ -244,8 +259,8 @@ const ForgotPassword: React.FC = () => {
 
                                 {timer === 0 && (
                                     <button
-                                        type='submit'
-                                        className=" mt-4 w-full bg-purple-400 hover:bg-purple-600 text-white font-semibold py-2 rounded-md"
+                                        type="submit"
+                                        className="w-full rounded-xl border border-[#1B4332]/25 bg-[#1B4332]/[0.07] py-2.5 text-sm font-medium text-[#1B4332] hover:bg-[#1B4332] hover:text-[#FAF8F5] dark:border-[#C5A059]/30 dark:bg-[#C5A059]/10 dark:text-[#C5A059] transition-colors"
                                         onClick={handleSendOtp}
                                         disabled={loading}
                                     >
@@ -253,12 +268,10 @@ const ForgotPassword: React.FC = () => {
                                     </button>
                                 )}
                             </div>
-
-
-                        </>
+                        </div>
                     )}
-                </div>
-            </motion.div>
+                </motion.div>
+            </div>
         </div>
     );
 };

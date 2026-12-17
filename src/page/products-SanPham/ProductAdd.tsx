@@ -195,43 +195,54 @@ const ProductAdd: React.FC = () => {
     };
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="sm:p-0 sm:mb-4 mb-20 sm:mt-0 mt-10 ">
-            <div className="w-full sm:p-10 p-5 bg-white dark:bg-gray-800 dark:text-black rounded-lg shadow-md">
-                <ToastContainer />
-                <h2 className="sm:text-2xl text-lg font-semibold text-gray-800 dark:text-white mb-6 ">
-                    Thêm Sản Phẩm Mới ✨
+        <div className="w-full pb-16">
+            <ToastContainer />
+
+            <div className="mb-6">
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+                    Thêm sản phẩm mới
                 </h2>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="flex flex-col md:flex-row gap-2 items-center w-full">
-                        <div className="sm:w-[50%] w-full">
-                            <label htmlFor="nameProduct" className="flex items-center gap-3 text-gray-700 dark:text-white text-sm font-bold mb-2">
-                                Tên Sản Phẩm:
-                                {errors.nameProduct && <p className="text-red-500 text-sm font-thin">{errors.nameProduct}</p>}
+                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                    Nhập thông tin sản phẩm, giá bán, tồn kho và hình ảnh minh họa.
+                </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                {/* Left 2/3: Product Info */}
+                <div className="lg:col-span-2 rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-6 space-y-5">
+                    <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 pb-3 border-b border-stone-100 dark:border-stone-800">
+                        Thông tin sản phẩm
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label htmlFor="nameProduct" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Tên sản phẩm
                             </label>
                             <input
                                 type="text"
                                 id="nameProduct"
                                 name="nameProduct"
+                                placeholder="Tinh dầu oải hương..."
                                 value={formData.nameProduct}
                                 onChange={handleChange}
                                 required
-                                className="w-full p-3 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
                             />
-
+                            {errors.nameProduct && <p className="mt-1 text-xs text-rose-500">{errors.nameProduct}</p>}
                         </div>
-                        <div className="sm:w-[50%] w-full">
-                            <label htmlFor="categoryId" className="block text-gray-700 dark:text-white text-sm font-bold mb-2">
-                                Danh Mục:
-                            </label>
 
-                            <select id="categoryId" name="categoryId"
-                                className="w-full p-3 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+                        <div>
+                            <label htmlFor="categoryId" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Danh mục
+                            </label>
+                            <select
+                                id="categoryId"
+                                name="categoryId"
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
                                 value={formData.categoryId}
-                                onChange={handleChange}>
+                                onChange={handleChange}
+                            >
                                 {category.map((item) => (
                                     <option key={item.categoryId} value={item.categoryId}>
                                         {item.categoryName}
@@ -240,112 +251,114 @@ const ProductAdd: React.FC = () => {
                             </select>
                         </div>
 
-                    </div>
-
-                    <div className="flex flex-col md:flex-row gap-2 w-full">
-                        <div className="sm:w-[50%] w-full">
-                            <label htmlFor="price" className="flex items-center dark:text-white gap-3 text-gray-700 text-sm font-bold mb-2">
-                                Giá:
-                                {errors.price && <p className="text-red-500 text-sm font-thin">{errors.price}</p>}
+                        <div>
+                            <label htmlFor="price" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Giá bán (VNĐ)
                             </label>
                             <input
                                 type="text"
                                 id="price"
                                 name="price"
+                                placeholder="280000"
                                 value={formData.price}
                                 onChange={handleChange}
                                 required
-                                className="w-full p-3 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm tabular-nums focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
                             />
-
+                            {errors.price && <p className="mt-1 text-xs text-rose-500">{errors.price}</p>}
                         </div>
 
-                        <div className="sm:w-[50%] w-full">
-                            <label htmlFor="quantity" className="flex items-center  gap-3 text-gray-700 dark:text-white text-sm font-bold mb-2">
-                                Số Lượng:
-                                {errors.quantity && <p className="text-red-500 text-sm font-thin">{errors.quantity}</p>}
+                        <div>
+                            <label htmlFor="quantity" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                                Số lượng tồn kho
                             </label>
                             <input
                                 type="text"
                                 id="quantity"
                                 name="quantity"
+                                placeholder="50"
                                 value={formData.quantity}
                                 onChange={handleChange}
                                 required
-                                className="w-full p-3 border  rounded focus:outline-none focus:ring focus:ring-blue-300"
+                                className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm tabular-nums focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
                             />
-
+                            {errors.quantity && <p className="mt-1 text-xs text-rose-500">{errors.quantity}</p>}
                         </div>
                     </div>
 
-
-
                     <div>
-                        <label htmlFor="description" className="flex items-center gap-3 text-gray-700 dark:text-white text-sm font-bold mb-2">
-                            Mô Tả:
-                            {errors.description && <p className="text-red-500 text-sm font-thin">{errors.description}</p>}
+                        <label htmlFor="description" className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                            Mô tả sản phẩm
                         </label>
                         <textarea
                             id="description"
                             name="description"
+                            rows={4}
+                            placeholder="Thành phần, công dụng, hướng dẫn sử dụng..."
                             value={formData.description}
                             onChange={handleChange}
-                            className="w-full h-[200px] p-3 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+                            className="w-full px-3.5 py-2 border border-stone-200 dark:border-stone-700 rounded-lg text-sm focus:outline-none focus:border-[#1B4332] bg-white dark:bg-stone-900 text-stone-900 dark:text-white"
                         />
+                        {errors.description && <p className="mt-1 text-xs text-rose-500">{errors.description}</p>}
                     </div>
-                    <div className="space-y-4">
-                        <div className="flex justify-center">
-                            <label
-                                htmlFor="file-upload"
-                                className="relative flex flex-col items-center justify-center w-28 h-28 sm:w-6/12 sm:h-40 border-2 border-dashed rounded-2xl cursor-pointer bg-white/20 hover:bg-white/30 transition-all duration-300"
-                            >
-                                <CloudUpload className="text-gray-400" fontSize="large" />
-                                <p className="text-xs text-gray-500 mt-1">Nhấn để tải ảnh</p>
-                                <input
-                                    id="file-upload"
-                                    type="file"
-                                    multiple
-                                    accept="image/*"
-                                    onChange={handleFileChange}
-                                    className="hidden"
-                                />
-                            </label>
-                        </div>
 
-
-                        {/* Preview hình ảnh */}
-                        {imagePreviews.length > 0 && (
-                            <div className="flex items-center justify-center">
-                                {imagePreviews.map((src, index) => (
-                                    <div key={index} className="relative">
-                                        <img src={src} alt={`Preview ${index}`} className=" w-[200px] h-[120px] sm:w-[500px] sm:h-auto object-cover rounded-md" />
-                                        <button
-                                            type="button"
-                                            onClick={() => removeImage(index)}
-                                            className="absolute w-[30px] h-[30px] top-[5px] left-[80%] sm:top[5px] sm:left-[90%] bg-gray-200 text-gray-600 p-2 text-xs rounded-full hover:scale-150 text-center duration-75 hover:bg-red-300 flex items-center justify-center"
-                                        >
-                                            <DeleteForever />
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                    <div className="w-full flex justify-center">
+                    <div className="flex justify-end pt-3 border-t border-stone-100 dark:border-stone-800">
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`sm:w-[50%] w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline ${loading ? 'opacity-50 cursor-not-allowed' : ''
-                                }`}
+                            className={`px-6 py-2.5 rounded-lg text-xs font-medium text-[#FAF8F5] transition ${
+                                loading ? 'bg-stone-400 cursor-not-allowed' : 'bg-[#1B4332] hover:bg-[#143326]'
+                            }`}
                         >
-                            {loading ? 'Đang thêm...' : 'Thêm Sản Phẩm'}
+                            {loading ? 'Đang thêm...' : 'Thêm sản phẩm'}
                         </button>
                     </div>
+                </div>
 
-                </form>
-            </div>
-        </motion.div>
-
+                {/* Right 1/3: Product Image */}
+                <div className="rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] p-5">
+                    <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-3">
+                        Hình ảnh sản phẩm
+                    </h3>
+                    <label
+                        htmlFor="file-upload"
+                        className="flex flex-col items-center justify-center w-full h-44 p-4 border border-dashed border-stone-300 dark:border-stone-700 rounded-lg cursor-pointer bg-stone-50/70 dark:bg-stone-900/50 hover:bg-stone-100 dark:hover:bg-stone-800 transition"
+                    >
+                        {imagePreviews.length > 0 ? (
+                            <div className="relative w-full h-full flex items-center justify-center">
+                                <img
+                                    src={imagePreviews[0]}
+                                    alt="Preview"
+                                    className="max-h-36 object-contain rounded-lg"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        removeImage(0);
+                                    }}
+                                    className="absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-stone-900/75 text-white hover:bg-rose-600 transition"
+                                >
+                                    <DeleteForever sx={{ fontSize: 14 }} />
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                <CloudUpload className="text-stone-400" fontSize="medium" />
+                                <p className="text-xs text-stone-500 mt-1.5 text-center">Nhấn để chọn ảnh sản phẩm</p>
+                            </>
+                        )}
+                        <input
+                            id="file-upload"
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                            className="hidden"
+                        />
+                    </label>
+                </div>
+            </form>
+        </div>
     );
 };
 

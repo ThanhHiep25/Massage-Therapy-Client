@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Order } from "../interface/Order_interface";
+import { DEMO_MODE, downloadDemoCsv, getDemoDb, nextId, saveDemoDb } from "../mock/demoData";
 
 // Khởi tạo axios instance
 const api = axios.create({
@@ -10,6 +11,41 @@ const api = axios.create({
 
 // Thêm sản phẩm
 export const createOrder = (data: Order) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    const now = new Date().toISOString();
+    const cus = data.userId ? db.customers.find((c) => c.id === Number(data.userId)) : undefined;
+    const orderItems = data.orderItems.map((item, idx) => {
+      const prod = db.products.find((p) => p.id === item.productId) || db.products[0];
+      const price = prod ? prod.price : 0;
+      return {
+        id: idx + 1,
+        product: prod as any,
+        quantity: item.quantity,
+        price,
+        subTotal: price * item.quantity,
+      };
+    });
+    const totalAmount = orderItems.reduce((sum, i) => sum + i.subTotal, 0);
+    const newOrder = {
+      id: nextId(db.orders),
+      user: cus,
+      guestName: cus ? null : data.guestName || "Khách vãng lai",
+      orderDate: now,
+      totalAmount,
+      status: "PENDING",
+      shippingAddress: data.shippingAddress || cus?.address || "Tại quầy Spa Royal",
+      shippingPhone: data.shippingPhone || cus?.phone || "0901234567",
+      notes: data.notes || "",
+      orderItems,
+      createdAt: now,
+      updatedAt: now,
+      isNew: true,
+    };
+    db.orders.unshift(newOrder);
+    saveDemoDb(db);
+    return Promise.resolve({ data: newOrder });
+  }
   try {
     return api.post("/orders/create", data);
   } catch (error: unknown) {
@@ -23,6 +59,7 @@ export const createOrder = (data: Order) => {
 
 // Lấy sản phẩm
 export const getAllOrders = async () => {
+  if (DEMO_MODE) return getDemoDb().orders;
   try {
     const response = await api.get("/orders");
     return response.data;
@@ -37,6 +74,15 @@ export const getAllOrders = async () => {
 
 // Xuất excel danh sách sản phẩm
 export const exportOrdersToExcel = async () => {
+  if (DEMO_MODE) {
+    const orders = getDemoDb().orders;
+    downloadDemoCsv(
+      "Danh_sach_don_hang.xlsx",
+      ["ID", "Khách hàng", "Ngày đặt", "Tổng tiền (VND)", "SĐT", "Địa chỉ", "Trạng thái"],
+      orders.map((o) => [o.id, o.user?.name || o.guestName || "Khách vãng lai", o.orderDate, o.totalAmount, o.shippingPhone, o.shippingAddress, o.status])
+    );
+    return;
+  }
   try {
     const response = await api.get("/orders/export/excel", {
       responseType: 'blob',
@@ -72,6 +118,12 @@ export const exportOrdersToExcel = async () => {
 
 // Xóa sản phẩm
 export const deleteOrder = async (id: number) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    db.orders = db.orders.filter((o) => o.id !== id);
+    saveDemoDb(db);
+    return { message: "Deleted" };
+  }
   try {
     const response = await api.delete(`/orders/${id}`);
     return response.data;
@@ -87,6 +139,12 @@ export const deleteOrder = async (id: number) => {
 
 // Trạng thái đã giao
 export const deliveredOrder = async (id: number) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    db.orders = db.orders.map((o) => (o.id === id ? { ...o, status: "DELIVERED" } : o));
+    saveDemoDb(db);
+    return { message: "DELIVERED" };
+  }
   try {
     const response = await api.put(`/orders/${id}/delivered`);
     return response.data;
@@ -101,6 +159,12 @@ export const deliveredOrder = async (id: number) => {
 
 // Cập nhật trạng thái hủy
 export const cancelOrder = async (id: number) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    db.orders = db.orders.map((o) => (o.id === id ? { ...o, status: "CANCELLED" } : o));
+    saveDemoDb(db);
+    return { message: "CANCELLED" };
+  }
   try {
     const response = await api.put(`/orders/${id}/cancelled`);
     return response.data;
@@ -116,6 +180,12 @@ export const cancelOrder = async (id: number) => {
 
 // cập nhật trạng thái thanh toán
 export const paidOrder = async (id: number) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    db.orders = db.orders.map((o) => (o.id === id ? { ...o, status: "PAID" } : o));
+    saveDemoDb(db);
+    return { message: "PAID" };
+  }
   try {
     const response = await api.put(`/orders/${id}/paid`);
     return response.data;

@@ -253,63 +253,85 @@ const AssignmentStaff: React.FC = () => {
     };
 
     if (loading) {
-        return <div className="flex flex-col items-center justify-center h-[70vh] gap-y-4">
-            <div className="relative h-[100px] w-[100px]">
-                <div className="animate-spin rounded-full h-[90px] w-[90px] border-t-2 border-l-2 border-teal-400 absolute"></div>
-                <div className="animate-spin rounded-full h-[80px] w-[80px] border-t-2 border-r-2 border-purple-400 absolute top-1 left-1"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-green-400 absolute top-2 left-2"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-blue-400 absolute top-2 left-2"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-red-400 absolute top-2 left-2"></div>
+        return (
+            <div className="flex flex-col items-center justify-center h-[70vh] gap-y-3">
+                <div className="h-9 w-9 animate-spin rounded-full border-2 border-stone-200 border-t-[#1B4332] dark:border-stone-700 dark:border-t-[#C5A059]" />
+                <span className="text-xs font-medium tracking-wide text-stone-500 dark:text-stone-400">
+                    Đang tải dữ liệu phân công...
+                </span>
             </div>
-            <div className="flex items-center">
-                <FaLeaf className="animate-bounce text-green-400 text-xl mr-2" />
-                <span className="text-gray-600 text-sm">Đang thư giãn và tải dữ liệu...</span>
-            </div>
-        </div>;
+        );
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="sm:p-4 pt-0 space-y-3 mb-6 sm:mt-0 mt-10"
-        >
+        <div className="w-full space-y-5 pb-16">
             <ToastContainer />
-            <p className="sm:text-2xl text-lg font-bold mb-6">Phân công nhân viên 🍃</p>
+            <div>
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+                    Phân công nhân viên
+                </h2>
+            </div>
 
-            <Department onReload={fetchDepartment} />
+            {formData.staffId > 0 &&
+                (() => {
+                    const existingCount = assignments.filter(
+                        (a) =>
+                            a.staff?.staffId === Number(formData.staffId) &&
+                            a.assignedDate === formData.assignedDate &&
+                            a.status !== "CANCELLED"
+                    ).length;
+                    if (existingCount === 0) return null;
+                    const staffName =
+                        employees.find((e) => e.staffId === Number(formData.staffId))?.name || "Nhân viên";
+                    return (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
+                            Lưu ý: <strong>{staffName}</strong> đã có{" "}
+                            <span className="font-semibold tabular-nums">{existingCount}</span> ca phân công trong ngày{" "}
+                            <span className="tabular-nums">{formData.assignedDate}</span>.
+                        </div>
+                    );
+                })()}
 
-            <div className="p-5 bg-white rounded-xl dark:text-black">
-                <div className="flex sm:flex-row flex-col gap-4 mb-4">
-                    <EmployeeList
-                        employees={employees}
-                        formData={{ staffId: formData.staffId }}
-                        setFormData={(data) =>
-                            setFormData((prev) => ({ ...prev, ...data }))
-                        }
-                        searchStaff={searchStaff}
-                        setSearchStaff={setSearchStaff}
-                    />
-                    <ServiceList
-                        appointments={appointments}
+            {/* Top 2-Column Workspace: Create Assignment (2/3) + Quick Add Room (1/3) */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <div className="lg:col-span-2 p-6 rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100 space-y-5">
+                    <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 pb-3 border-b border-stone-100 dark:border-stone-800">
+                        Tạo phân công mới
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <EmployeeList
+                            employees={employees}
+                            formData={{ staffId: formData.staffId }}
+                            setFormData={(data) =>
+                                setFormData((prev) => ({ ...prev, ...data }))
+                            }
+                            searchStaff={searchStaff}
+                            setSearchStaff={setSearchStaff}
+                        />
+                        <ServiceList
+                            appointments={appointments}
+                            formData={formData}
+                            setFormData={(data) =>
+                                setFormData((prev) => ({ ...prev, ...data }))
+                            }
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                        />
+                    </div>
+                    <AssignmentForm
                         formData={formData}
                         setFormData={(data) =>
                             setFormData((prev) => ({ ...prev, ...data }))
                         }
-                        searchTerm={searchTerm}
-                        setSearchTerm={setSearchTerm}
+                        handleCreate={handleCreate}
+                        holidays={holidays}
+                        department={department}
                     />
                 </div>
-                <AssignmentForm
-                    formData={formData}
-                    setFormData={(data) =>
-                        setFormData((prev) => ({ ...prev, ...data }))
-                    }
-                    handleCreate={handleCreate}
-                    holidays={holidays}
-                    department={department}
-                />
+
+                <div>
+                    <Department onReload={fetchDepartment} />
+                </div>
             </div>
             <AssignmentTable
                 assignments={currentAssignments}
@@ -330,7 +352,7 @@ const AssignmentStaff: React.FC = () => {
                 pageSize={pageSize}
                 handlePageSizeChange={handlePageSizeChange}
             />
-        </motion.div>
+        </div>
     );
 
 }

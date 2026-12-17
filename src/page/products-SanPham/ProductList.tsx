@@ -9,7 +9,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { getCategories } from '../../service/apiService';
 import { Category } from '../../interface/ServiceSPA_interface';
 import axios from 'axios';
-import { Package } from 'lucide-react';
+import { LayoutGrid, List, Package, Search } from 'lucide-react';
 import CartProductModal from '../../components/products/CartProductModal';
 import { FaFileExcel, FaLeaf } from 'react-icons/fa';
 import ProductStatus from '../../components/products/ProductStatus';
@@ -17,6 +17,7 @@ import ProductStatus from '../../components/products/ProductStatus';
 const pageSize = 8
 const ProductList: React.FC = () => {
     const [loading, setLoading] = useState(true);
+    const [viewMode, setViewMode] = useState<"GRID" | "TABLE">("GRID");
     const [products, setProducts] = useState<ProductResponse[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedProduct, setSelectedProduct] = useState<ProductResponse | null>(null);
@@ -99,7 +100,9 @@ const ProductList: React.FC = () => {
             : true;
 
         const matchesStatus = statusFilter
-            ? product.productStatus === statusFilter
+            ? statusFilter === "ACTIVATE"
+                ? product.productStatus === "ACTIVATE" || product.productStatus === "ACTIVE" || product.productStatus === "SALE"
+                : product.productStatus === "INACTIVATE" || product.productStatus === "INACTIVE"
             : true;
 
         const priceRanges: { [key: string]: (price: number) => boolean } = {
@@ -217,119 +220,211 @@ const ProductList: React.FC = () => {
 
 
     if (loading) {
-        return <div className="flex flex-col items-center justify-center h-[70vh] gap-y-4">
-            <div className="relative h-[100px] w-[100px]">
-                <div className="animate-spin rounded-full h-[90px] w-[90px] border-t-2 border-l-2 border-teal-400 absolute"></div>
-                <div className="animate-spin rounded-full h-[80px] w-[80px] border-t-2 border-r-2 border-purple-400 absolute top-1 left-1"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-green-400 absolute top-2 left-2"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-blue-400 absolute top-2 left-2"></div>
-                <div className="animate-spin rounded-full h-[70px] w-[70px] border-b-2 border-red-400 absolute top-2 left-2"></div>
+        return (
+            <div className="flex flex-col items-center justify-center h-[70vh] gap-y-3">
+                <div className="h-9 w-9 animate-spin rounded-full border-2 border-stone-200 border-t-[#1B4332] dark:border-stone-700 dark:border-t-[#C5A059]" />
+                <span className="text-xs font-medium tracking-wide text-stone-500 dark:text-stone-400">
+                    Đang tải danh sách sản phẩm...
+                </span>
             </div>
-            <div className="flex items-center">
-                <FaLeaf className="animate-bounce text-green-400 text-xl mr-2" />
-                <span className="text-gray-600 text-sm">Đang thư giãn và tải dữ liệu...</span>
-            </div>
-        </div>;
+        );
     }
 
+    const activeCount = products.filter((p) => p.productStatus === "ACTIVE" || p.productStatus === "ACTIVATE").length;
+    const saleCount = products.filter((p) => p.productStatus === "SALE").length;
 
     return (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}
-            className='sm:mb-10 mb-20 sm:mt-0 mt-10 dark:text-black sm:p-6'
-        >
+        <div className='w-full pb-16'>
             <ToastContainer />
 
-            <h2 className="sm:text-2xl text-lg font-semibold mb-4 dark:text-white">Danh Sách Sản Phẩm 🍃</h2>
-            <div className="flex items-center justify-end mb-3">
-                <button className="flex items-center justify-center sm:gap-2 gap-1 bg-green-500 hover:bg-green-600 text-white sm:p-2 p-1 rounded-lg sm:w-[150px] w-[120px]"
-                    onClick={exportExcel}
-                >
-                    <FaFileExcel size={20} /> Xuất excel
-                </button>
-            </div>
-            {/* Tìm kiếm sản phẩm */}
-            <div className="mb-4">
-                <input
-                    type="text"
-                    placeholder="Tìm kiếm sản phẩm"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full px-3 py-4 border rounded-md text-sm focus:outline-none focus:ring focus:ring-blue-300"
-                />
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">
+                    Danh sách sản phẩm
+                </h2>
+                <div className="flex items-center gap-2">
+                    <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 dark:border-stone-800 dark:bg-[#141B18]">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("GRID")}
+                            title="Xem dạng thẻ"
+                            className={`rounded-md p-2 transition ${viewMode === "GRID" ? "bg-[#1B4332] text-white" : "text-stone-500 hover:text-stone-900 dark:text-stone-400"}`}
+                        >
+                            <LayoutGrid className="h-4 w-4" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("TABLE")}
+                            title="Xem dạng bảng"
+                            className={`rounded-md p-2 transition ${viewMode === "TABLE" ? "bg-[#1B4332] text-white" : "text-stone-500 hover:text-stone-900 dark:text-stone-400"}`}
+                        >
+                            <List className="h-4 w-4" />
+                        </button>
+                    </div>
+                    <button
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-[13px] font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-[#141B18] dark:text-stone-200 dark:hover:bg-stone-800"
+                        onClick={exportExcel}
+                    >
+                        <FaFileExcel size={15} className="text-[#1B4332] dark:text-[#C5A059]" />
+                        <span>Xuất Excel</span>
+                    </button>
+                </div>
             </div>
 
-            <div className="flex items-center text-sm justify-between mb-4">
-                {/* Lọc theo trạng thái */}
+            {/* Quick Summary Strip */}
+            <div className="mb-5 grid grid-cols-3 gap-3">
+                <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+                    <p className="text-[11px] uppercase tracking-wider text-stone-500">Tổng sản phẩm</p>
+                    <p className="mt-1 text-xl font-semibold tabular-nums text-stone-900 dark:text-stone-50">{products.length}</p>
+                </div>
+                <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+                    <p className="text-[11px] uppercase tracking-wider text-stone-500">Đang kinh doanh</p>
+                    <p className="mt-1 text-xl font-semibold tabular-nums text-[#1B4332] dark:text-[#C5A059]">{activeCount}</p>
+                </div>
+                <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 dark:border-stone-800 dark:bg-[#141B18]">
+                    <p className="text-[11px] uppercase tracking-wider text-stone-500">Đang khuyến mãi</p>
+                    <p className="mt-1 text-xl font-semibold tabular-nums text-amber-600 dark:text-amber-400">{saleCount}</p>
+                </div>
+            </div>
+
+            {/* Filter Bar */}
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px_200px] gap-3 mb-6">
+                <div className="relative min-w-0">
+                    <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                        type="text"
+                        placeholder="Tìm kiếm sản phẩm..."
+                        value={searchTerm}
+                        onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+                        className="w-full box-border rounded-lg border border-stone-200 bg-white pl-10 pr-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100"
+                    />
+                </div>
                 <select
                     value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="border p-2 rounded-lg shadow-md"
+                    onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                    className="w-full box-border rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-700 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100"
                 >
                     <option value="">Tất cả trạng thái</option>
                     <option value="ACTIVATE">Đang hoạt động</option>
                     <option value="INACTIVATE">Ngừng hoạt động</option>
                 </select>
-
-                {/* Lọc theo giá */}
                 <select
                     value={priceFilter}
-                    onChange={(e) => setPriceFilter(e.target.value)}
-                    className="border p-2 rounded-lg shadow-md"
+                    onChange={(e) => { setPriceFilter(e.target.value); setCurrentPage(1); }}
+                    className="w-full box-border rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-700 focus:border-[#1B4332] focus:outline-none dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100"
                 >
-                    <option value="">Tất cả giá</option>
-                    <option value="low">Dưới 30,000</option>
-                    <option value="low-medium">30,000 - 100,000</option>
-                    <option value="medium">100,000 - 500,000</option>
-                    <option value="medium-high">500,000 - 1,000,000</option>
-                    <option value="high">Trên 1,000,000</option>
+                    <option value="">Tất cả mức giá</option>
+                    <option value="low">Dưới 30.000 ₫</option>
+                    <option value="low-medium">30.000 – 100.000 ₫</option>
+                    <option value="medium">100.000 – 500.000 ₫</option>
+                    <option value="medium-high">500.000 – 1.000.000 ₫</option>
+                    <option value="high">Trên 1.000.000 ₫</option>
                 </select>
             </div>
 
             {currentProducts.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-4 gap-2">
+                viewMode === "TABLE" ? (
+                    <div className="overflow-hidden rounded-xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-[#141B18]">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead className="border-b border-stone-100 bg-stone-50/70 text-[11px] uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:bg-stone-900/40">
+                                    <tr>
+                                        <th className="px-5 py-3 font-medium">Sản phẩm</th>
+                                        <th className="px-5 py-3 font-medium">Danh mục</th>
+                                        <th className="px-5 py-3 font-medium text-right">Tồn kho</th>
+                                        <th className="px-5 py-3 font-medium text-right">Giá (VNĐ)</th>
+                                        <th className="px-5 py-3 font-medium">Trạng thái</th>
+                                        <th className="px-5 py-3 font-medium text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-stone-100 dark:divide-stone-800/80">
+                                    {currentProducts.map((product) => (
+                                        <tr key={product.id} className="hover:bg-stone-50/60 dark:hover:bg-stone-800/30">
+                                            <td className="px-5 py-3.5">
+                                                <div className="flex items-center gap-3">
+                                                    {product.imageUrl && (
+                                                        <img src={product.imageUrl} alt={product.nameProduct} className="h-10 w-10 rounded-md object-cover border border-stone-200 dark:border-stone-700" />
+                                                    )}
+                                                    <span className="font-medium text-stone-900 dark:text-stone-100">{product.nameProduct}</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-5 py-3.5 text-stone-600 dark:text-stone-400">{product.category?.name}</td>
+                                            <td className="px-5 py-3.5 text-right tabular-nums text-stone-700 dark:text-stone-300">{product.quantity}</td>
+                                            <td className="px-5 py-3.5 text-right tabular-nums font-medium text-[#1B4332] dark:text-[#C5A059]">{product.price.toLocaleString("vi-VN")} ₫</td>
+                                            <td className="px-5 py-3.5"><ProductStatus productStatus={product.productStatus} /></td>
+                                            <td className="px-5 py-3.5 text-right">
+                                                <div className="inline-flex items-center gap-1.5">
+                                                    <button onClick={() => handleViewDetail(product)} className="rounded-md border border-stone-200 px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200">Chi tiết</button>
+                                                    {product.productStatus !== 'INACTIVATE' && product.productStatus !== 'INACTIVE' && (
+                                                        <button title="Thêm vào giỏ" onClick={() => handleViewCart(product)} className="rounded-md border border-[#1B4332]/25 bg-[#1B4332]/[0.07] p-1.5 text-[#1B4332] hover:bg-[#1B4332] hover:text-white"><Package className="w-4 h-4" /></button>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     {currentProducts.map((product) => (
-                        <motion.div
-                            whileHover={{ scale: 1.02 }}
-                            key={product.id} className="relative bg-white  rounded-lg shadow-md p-4 hover:bg-blue-50">
-                            {product.isNew && (
-                                <span className="absolute top-2 left-2 inline-flex items-center mr-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-500 text-white">
-                                    New
-                                </span>
-                            )}
-
-                            <ProductStatus productStatus={product.productStatus} />
-                            <h3 className="sm:text-lg text-sm font-semibold mb-2 mt-4">{product.nameProduct}</h3>
-                            {product.imageUrl && (
-                                <img
-                                    src={product.imageUrl}
-                                    alt={product.nameProduct}
-                                    className="w-full sm:h-[200px] h-[100px] object-cover  rounded-md mb-2"
-                                />
-                            )}
-                            <p className="text-blue-500 text-sm font-semibold mb-1">Giá: {product.price.toLocaleString()} VNĐ</p>
-                            <div className="flex items-center justify-between">
-                                <button
-                                    onClick={() => handleViewDetail(product)}
-                                    className="hover:text-blue-500 text-gray-500 rounded-md text-sm"
-                                >
-                                    Xem chi tiết
-                                </button>
-                                {
-                                    product.productStatus != 'INACTIVATE' && (
-                                        <button
-                                            title='Xem đặt hàng'
-                                            onClick={() => handleViewCart(product)}
-                                            className='bg-blue-200 hover:bg-blue-400 hover:text-white text-gray-500 py-2 px-4 rounded-md text-sm'
-                                        >
-                                            <Package className='sm:w-5 sm:h-5 w-4 h-4'/>
-                                        </button>
-                                    )
-                                }
-
+                        <div
+                            key={product.id}
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-stone-200/80 bg-white transition hover:border-stone-300 dark:border-stone-800 dark:bg-[#141B18]"
+                        >
+                            <div>
+                                {product.imageUrl && (
+                                    <div className="aspect-[4/3] w-full overflow-hidden bg-stone-100 dark:bg-stone-900">
+                                        <img
+                                            src={product.imageUrl}
+                                            alt={product.nameProduct}
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        />
+                                    </div>
+                                )}
+                                <div className="p-4">
+                                    <div className="flex items-center justify-between gap-2 text-[11px] text-stone-500">
+                                        <span className="uppercase tracking-wider truncate">{product.category?.name}</span>
+                                        <ProductStatus productStatus={product.productStatus} />
+                                    </div>
+                                    <h3 className="mt-1.5 text-sm font-semibold text-stone-900 dark:text-stone-100 line-clamp-2">
+                                        {product.nameProduct}
+                                    </h3>
+                                </div>
                             </div>
-                        </motion.div>
+
+                            <div className="px-4 pb-4 pt-3 border-t border-stone-100 dark:border-stone-800 space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-semibold tabular-nums text-[#1B4332] dark:text-[#C5A059]">
+                                        {product.price.toLocaleString("vi-VN")} ₫
+                                    </span>
+                                    <span className="text-[11px] tabular-nums text-stone-400">
+                                        Kho: {product.quantity}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => handleViewDetail(product)}
+                                        className="flex-1 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+                                    >
+                                        Xem chi tiết
+                                    </button>
+                                    {product.productStatus !== 'INACTIVATE' && product.productStatus !== 'INACTIVE' && (
+                                        <button
+                                            title="Đặt hàng sản phẩm"
+                                            onClick={() => handleViewCart(product)}
+                                            className="inline-flex items-center justify-center rounded-lg border border-[#1B4332]/25 bg-[#1B4332]/[0.07] p-2 text-[#1B4332] transition hover:bg-[#1B4332] hover:text-[#FAF8F5] dark:border-[#C5A059]/30 dark:bg-[#C5A059]/10 dark:text-[#C5A059]"
+                                        >
+                                            <Package className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
                     ))}
                 </div>
+                )
             ) : (
                 <RenderNotFound />
             )}
@@ -368,7 +463,7 @@ const ProductList: React.FC = () => {
 
                 />
             )}
-        </motion.div>
+        </div>
     );
 };
 

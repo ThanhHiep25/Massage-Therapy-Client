@@ -1,5 +1,6 @@
 import axios from "axios";
 import { DepartmentIS } from "../interface/Department_interface";
+import { DEMO_MODE, getDemoDb, nextId, saveDemoDb } from "../mock/demoData";
 
 // Khởi tạo axios instance
 const api = axios.create({
@@ -10,6 +11,7 @@ const api = axios.create({
 
 // Departments
 export const getDepartments = async () => {
+  if (DEMO_MODE) return getDemoDb().departments;
   try {
     const response = await api.get("/department");
     return response.data;
@@ -24,6 +26,21 @@ export const getDepartments = async () => {
 
 // Add Department
 export const addDepartment = async (data: DepartmentIS) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    const now = new Date().toISOString();
+    const newDept = {
+      departmentId: nextId(db.departments),
+      departmentName: data.departmentName,
+      description: data.description || "",
+      createdAt: now,
+      updatedAt: now,
+      status: "ACTIVE",
+    };
+    db.departments.push(newDept);
+    saveDemoDb(db);
+    return newDept;
+  }
   try {
     const response = await api.post("/department/create", data);
     return response.data;
@@ -38,6 +55,15 @@ export const addDepartment = async (data: DepartmentIS) => {
 
 // Update Department
 export const updateDepartment = async (id: number, data: DepartmentIS) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    const now = new Date().toISOString();
+    db.departments = db.departments.map((d) =>
+      d.departmentId === id ? { ...d, ...data, updatedAt: now } : d
+    );
+    saveDemoDb(db);
+    return db.departments.find((d) => d.departmentId === id);
+  }
   try {
     const response = await api.put(`/department/${id}`, data);
     return response.data;
@@ -52,6 +78,12 @@ export const updateDepartment = async (id: number, data: DepartmentIS) => {
 
 // Delete Department
 export const deleteDepartment = async (id: number) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    db.departments = db.departments.filter((d) => d.departmentId !== id);
+    saveDemoDb(db);
+    return { message: "Deleted" };
+  }
   try {
     const response = await api.delete(`/department/${id}`);
     return response.data;
@@ -66,6 +98,12 @@ export const deleteDepartment = async (id: number) => {
 
 // activate Department
 export const activateDepartment = async (id: number) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    db.departments = db.departments.map((d) => (d.departmentId === id ? { ...d, status: "ACTIVE" } : d));
+    saveDemoDb(db);
+    return { message: "Activated" };
+  }
   try {
     const response = await api.put(`/department/${id}/activate`);
     return response.data;
@@ -80,6 +118,12 @@ export const activateDepartment = async (id: number) => {
 
 // deactivate Department
 export const deactivateDepartment = async (id: number) => {
+  if (DEMO_MODE) {
+    const db = getDemoDb();
+    db.departments = db.departments.map((d) => (d.departmentId === id ? { ...d, status: "INACTIVE" } : d));
+    saveDemoDb(db);
+    return { message: "Deactivated" };
+  }
   try {
     const response = await api.put(`/department/${id}/deactivate`);
     return response.data;

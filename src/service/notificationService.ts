@@ -1,5 +1,6 @@
 import axios from "axios";
 import { AppointmentResponse } from "../interface/Appointment_interface";
+import { DEMO_MODE } from "../mock/demoData";
 
 //const API_BASE_URL = "http://localhost:5000/api";
 
@@ -14,6 +15,9 @@ const notificationService = {
     onNotification: (notification: AppointmentResponse) => void,
     onError: (error: unknown) => void
   ) => {
+    if (DEMO_MODE) {
+      return () => {};
+    }
     const eventSource = new EventSource(
       `${api}/notifications/subscribe`,
       {

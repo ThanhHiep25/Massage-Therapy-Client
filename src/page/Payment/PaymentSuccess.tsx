@@ -1,12 +1,11 @@
-
-import { useLocation } from "react-router-dom";
-import "../../styles/success.css";
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { CheckCircle2, ArrowLeft, XCircle } from "lucide-react";
 
 const PaymentSuccess: React.FC = () => {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
 
-  // Lấy thông tin trạng thái thanh toán từ URL
   const transactionStatus = queryParams.get("vnp_TransactionStatus");
   const transactionNo = queryParams.get("vnp_TransactionNo");
   const amount = queryParams.get("vnp_Amount");
@@ -19,86 +18,82 @@ const PaymentSuccess: React.FC = () => {
     : "0";
 
   const formattedDateTime = paymentTime ? new Date(paymentTime) : new Date();
+  const isSuccess = transactionStatus === "00";
 
   return (
-    <div className="text-center h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-black">
-      <div className="payment-success ">
-        {transactionStatus === "00" ? (
-          <div className="success">
-            <svg
-              className="checkmark "
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 52 52"
-            >
-              <circle
-                className="checkmark__circle"
-                cx="26"
-                cy="26"
-                r="25"
-                fill="none"
-              />
-              <path
-                className="checkmark__check"
-                fill="none"
-                d="M14.1 27.2l7.1 7.2 16.7-16.8"
-              />
-            </svg>
-            <div className="mt-3">
-              <h6>Thanh toán thành công!</h6>
-              <h2>{formattedAmount} đ</h2>
+    <div className="min-h-screen w-full bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-900 dark:text-stone-100 px-4 py-8 flex items-center justify-center">
+      <div className="w-full max-w-md rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] p-7 shadow-sm text-center">
+        {isSuccess ? (
+          <div className="space-y-5">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+              <CheckCircle2 className="h-7 w-7" />
             </div>
 
-            <hr />
-            <p className=" hover:text-blue-400">
-              Thời gian:
-              <strong>{formattedDateTime.toLocaleString("vi-VN")}</strong>
-            </p>
-            <p className=" hover:text-blue-400">
-              Mã giao dịch:
-              <strong>
-                <span
-                  style={{
-                    color: "blue",
-                    padding: 4,
-                    background: "#CDC1FF",
-                    borderRadius: 7,
-                    display: "inline-block",
-                    cursor: "pointer",
-                  }}
-                  title="sao chép"
-                >
-                  {transactionNo}
+            <div>
+              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                Thanh toán thành công
+              </p>
+              <h1 className="mt-1 text-3xl font-mono font-semibold tracking-tight text-stone-900 dark:text-stone-100 tabular-nums">
+                {formattedAmount} ₫
+              </h1>
+            </div>
+
+            <div className="rounded-xl border border-stone-200/80 dark:border-stone-800 bg-[#FAF8F5] dark:bg-[#0F1412] p-4 text-left space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-stone-500 dark:text-stone-400">Thời gian</span>
+                <span className="font-mono font-medium text-stone-800 dark:text-stone-200">
+                  {formattedDateTime.toLocaleString("vi-VN")}
                 </span>
-              </strong>
-            </p>
-            <p className=" hover:text-blue-400">
-              Thông tin đơn hàng:<strong>{orderInfo}</strong>
-            </p>
-            <p className=" hover:text-blue-400">
-              Ngân hàng:<strong>{bankCode}</strong>
-            </p>
-            {/* <p>
-            Mã khách hàng:<strong>{userId}</strong> 
-          </p> */}
+              </div>
+              {transactionNo && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-stone-500 dark:text-stone-400">Mã giao dịch</span>
+                  <span className="rounded-md bg-[#1B4332]/10 dark:bg-[#C5A059]/15 px-2 py-0.5 font-mono font-medium text-[#1B4332] dark:text-[#C5A059]">
+                    {transactionNo}
+                  </span>
+                </div>
+              )}
+              {orderInfo && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-stone-500 dark:text-stone-400">Thông tin</span>
+                  <span className="font-medium text-stone-800 dark:text-stone-200 text-right">
+                    {orderInfo}
+                  </span>
+                </div>
+              )}
+              {bankCode && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-stone-500 dark:text-stone-400">Ngân hàng</span>
+                  <span className="font-mono font-medium text-stone-800 dark:text-stone-200">
+                    {bankCode}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="fail">
-            <img
-              src="/17702131.gif"
-              alt="fail"
-              height={100}
-              width={100}
-              style={{
-                borderRadius: "50%",
-              }}
-            />
-            <p>❌ Thanh toán thất bại. Vui lòng thử lại.</p>
+          <div className="space-y-4 py-2">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
+              <XCircle className="h-7 w-7" />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+                Thanh toán chưa hoàn tất
+              </h1>
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                Giao dịch thất bại hoặc đã bị hủy. Vui lòng thử lại.
+              </p>
+            </div>
           </div>
         )}
 
-        <a href="/" className="back-link hover:text-blue-400" >
-          Quay lại trang thanh toán
-        </a>
+        <Link
+          to="/"
+          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] py-2.5 text-sm font-medium text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Quay lại trang chủ
+        </Link>
       </div>
     </div>
   );

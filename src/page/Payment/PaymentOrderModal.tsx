@@ -117,155 +117,203 @@ const PaymentOrderModal: React.FC<Props> = ({ open, onClose, order, onUpdateSucc
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm dark:text-black">
-            <div className="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 rounded-xl shadow-lg relative sm:m-0 m-4">
-                <button
-                    onClick={onClose}
-                    className="absolute top-3 right-4 text-gray-600 hover:text-red-500 text-xl font-bold"
-                >
-                    <XIcon className="h-6 w-6" />
-                </button>
-
-                <h2 className="text-xl font-bold mb-4 text-center">Chi tiết thanh toán</h2>
-
-                <div className="space-y-3 sm:text-[16px] text-[14px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white shadow-xl dark:border-stone-800 dark:bg-[#141B18] dark:text-stone-100">
+                {/* Header */}
+                <div className="flex items-center justify-between border-b border-stone-100 px-6 py-4 dark:border-stone-800">
                     <div>
-                        <span className="font-medium">Khách hàng:</span> {order.user?.name || order.guestName || "Khách hàng ẩn danh"}
+                        <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-50">
+                            Chi tiết thanh toán đơn hàng #{order.id}
+                        </h2>
+                        <p className="text-xs text-stone-500">Kiểm tra sản phẩm, áp dụng ưu đãi và chọn phương thức thanh toán</p>
                     </div>
-                    <div>
-                        <span className="font-medium">Email:</span> {order.user?.email || "Không có"}
-                    </div>
-                    <div>
-                        <span className="font-medium">Số điện thoại:</span> {order.user?.phone || "Không có"}
-                    </div>
-                    <div>
-                        <span className="font-medium">Ngày đặt:</span> {new Date(order.orderDate).toLocaleString("vi-VN")}
-                    </div>
-                    <div>
-                        <span className="font-medium">Tổng tiền:</span> {order.totalAmount.toLocaleString("vi-VN")}đ
-                    </div>
-                </div>
-
-                <div className="mt-4 sm:text-[16px] text-[14px]">
-                    <span className="font-medium">Sản phẩm:</span>
-                    <ul className="list-disc list-inside ml-4 mt-1 flex flex-col gap-y-2">
-                        {order.orderItems.map((item) => (
-                            <li key={item.id} className="flex items-center gap-5 p-2 bg-green-200/50 rounded-lg">
-                                <motion.img
-                                    whileInView={{
-                                        x: 0,
-                                        y: 0,
-                                        transition: { duration: 0.3 },
-                                        scale: 1.1,
-                                    }}
-                                    src={item.product.imageUrl}
-                                    alt={item.product.nameProduct}
-                                    className="w-16 h-16 object-cover rounded"
-                                />
-                                <div className="flex flex-col">
-                                    <span className="font-medium text-[16px]">{item.product.nameProduct}</span>
-                                    <span className="text-gray-600">Số lượng: {item.quantity}</span>
-                                    <span className="text-gray-600">Giá: {item.price.toLocaleString("vi-VN")}đ</span>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                <div className="mb-4 mt-4 sm:text-[16px] text-[14px]">
-                    <label htmlFor="discountCode" className="block text-gray-700 text-sm font-bold mb-2">
-                        Mã giảm giá (nếu có):
-                    </label>
-                    <input
-                        type="text"
-                        id="discountCode"
-                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        value={discountCode}
-                        onChange={(e) => setDiscountCode(e.target.value)}
-                    />
                     <button
-                        onClick={handleApplyDiscount}
-                        className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline mt-2 disabled:bg-gray-400"
-                        disabled={isApplyingDiscount}
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800"
                     >
-                        {isApplyingDiscount ? "Đang áp dụng..." : "Áp dụng"}
+                        <XIcon className="h-5 w-5" />
                     </button>
-                    {discountError && <p className="text-red-500 text-xs italic mt-1">{discountError}</p>}
-                    {discountedPrice !== null && (
-                        <p className="text-green-500 font-semibold mt-2">
-                            Tổng tiền sau giảm giá: {discountedPrice.toLocaleString("vi-VN")}đ
+                </div>
+
+                <div className="p-6 space-y-5">
+                    {/* Customer & Order Summary */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 text-xs dark:border-stone-800 dark:bg-stone-900/50">
+                        <div>
+                            <p className="text-stone-400">Khách hàng</p>
+                            <p className="mt-0.5 font-semibold text-stone-900 dark:text-stone-100">
+                                {order.user?.name || order.guestName || "Khách hàng ẩn danh"}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-stone-400">Số điện thoại</p>
+                            <p className="mt-0.5 font-medium tabular-nums text-stone-800 dark:text-stone-200">
+                                {order.user?.phone || order.shippingPhone || "Không có"}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-stone-400">Email</p>
+                            <p className="mt-0.5 text-stone-700 dark:text-stone-300 truncate">
+                                {order.user?.email || "Không có"}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-stone-400">Ngày đặt</p>
+                            <p className="mt-0.5 font-medium tabular-nums text-stone-900 dark:text-stone-100">
+                                {new Date(order.orderDate).toLocaleString("vi-VN")}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Products */}
+                    <div>
+                        <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                            Sản phẩm ({order.orderItems.length})
                         </p>
-                    )}
-                </div>
+                        <div className="space-y-2">
+                            {order.orderItems.map((item) => (
+                                <div
+                                    key={item.id}
+                                    className="flex items-center gap-3.5 rounded-xl border border-stone-200/80 bg-white p-3 dark:border-stone-800 dark:bg-stone-900/40"
+                                >
+                                    <img
+                                        src={item.product.imageUrl}
+                                        alt={item.product.nameProduct}
+                                        className="h-12 w-14 rounded-lg object-cover border border-stone-200 dark:border-stone-700 flex-shrink-0"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 truncate">
+                                            {item.product.nameProduct}
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] text-stone-500 tabular-nums">
+                                            Số lượng: {item.quantity} · Đơn giá: {item.price.toLocaleString("vi-VN")} ₫
+                                        </p>
+                                    </div>
+                                    <span className="text-xs font-semibold tabular-nums text-stone-700 dark:text-stone-200">
+                                        {(item.price * item.quantity).toLocaleString("vi-VN")} ₫
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
 
-                <div className="sm:text-[16px] text-[14px]
-                ">
-                    <label >Cập nhật trạng thái thanh toán <i className='text-red-400'>(Chỉ áp dụng cho thanh toán tiền mặt tại cửa hàng)</i></label>
-                    <button
-                        onClick={() => handleUpdateOrderPaidStatus(order.id, order.id.toString())}
-                        className='bg-gray-300 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline mt-2'>
-                        Đã thanh toán
-                    </button>
-                </div>
+                    {/* Discount Code */}
+                    <div className="rounded-xl border border-stone-200/80 bg-stone-50/50 p-4 dark:border-stone-800 dark:bg-stone-900/40">
+                        <label htmlFor="discountCode" className="block text-xs font-semibold text-stone-700 dark:text-stone-200 mb-2">
+                            Mã giảm giá <span className="font-normal text-stone-400">(Gợi ý demo: HELLO100, XMAS2026, VIP200K)</span>
+                        </label>
+                        <div className="flex gap-2">
+                            <input
+                                type="text"
+                                id="discountCode"
+                                placeholder="Nhập mã giảm giá..."
+                                className="flex-1 rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-[#1B4332] focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+                                value={discountCode}
+                                onChange={(e) => setDiscountCode(e.target.value)}
+                            />
+                            <button
+                                type="button"
+                                onClick={handleApplyDiscount}
+                                disabled={isApplyingDiscount}
+                                className="rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-medium text-[#FAF8F5] transition hover:bg-[#143326] disabled:bg-stone-400"
+                            >
+                                {isApplyingDiscount ? "Đang áp dụng..." : "Áp dụng"}
+                            </button>
+                        </div>
+                        {discountError && <p className="mt-1.5 text-xs text-rose-500">{discountError}</p>}
+                    </div>
 
-                <div className="mt-2 sm:text-[16px] text-[14px]">
-                    <label htmlFor="">Chọn phương thức thanh toán:</label>
-                    <div className="mb-4 mt-4 flex flex-col gap-2">
-                        <GooglePayButton
-                            className="w-full h-full flex items-center justify-center p-2 hover:bg-gray-200 rounded-lg"
-                            environment="TEST"
-                            buttonSizeMode="fill"
-                            buttonColor="white"
-                            paymentRequest={{
-                                apiVersion: 2,
-                                apiVersionMinor: 0,
-                                allowedPaymentMethods: [
-                                    {
-                                        type: 'CARD',
-                                        parameters: {
-                                            allowedAuthMethods: ['PAN_ONLY', 'CRYPTOGRAM_3DS'],
-                                            allowedCardNetworks: ['AMEX', 'DISCOVER', 'JCB', 'MASTERCARD', 'VISA'],
-                                        },
-                                        tokenizationSpecification: {
-                                            type: 'PAYMENT_GATEWAY',
+                    {/* Total Summary */}
+                    <div className="flex items-center justify-between rounded-xl border border-stone-200/80 bg-white px-4 py-3.5 dark:border-stone-800 dark:bg-stone-900/60">
+                        <span className="text-xs font-medium text-stone-600 dark:text-stone-300">Tổng thanh toán</span>
+                        <div className="text-right">
+                            {discountedPrice !== null && (
+                                <span className="mr-2 text-xs line-through tabular-nums text-stone-400">
+                                    {order.totalAmount.toLocaleString("vi-VN")} ₫
+                                </span>
+                            )}
+                            <span className="text-lg font-semibold tabular-nums text-[#1B4332] dark:text-[#C5A059]">
+                                {totalPriceToPay.toLocaleString("vi-VN")} ₫
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Payment Methods */}
+                    <div className="space-y-3">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                            Phương thức thanh toán
+                        </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button
+                                type="button"
+                                onClick={() => handleUpdateOrderPaidStatus(order.id, order.id.toString())}
+                                className="flex items-center justify-center gap-2 rounded-lg border border-[#1B4332]/25 bg-[#1B4332]/[0.07] px-4 py-2.5 text-xs font-medium text-[#1B4332] transition hover:bg-[#1B4332] hover:text-[#FAF8F5] dark:border-[#C5A059]/30 dark:bg-[#C5A059]/10 dark:text-[#C5A059]"
+                            >
+                                Tiền mặt tại quầy (Đã thanh toán)
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleProceedPayment}
+                                disabled={isProcessingPayment}
+                                className="flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-xs font-medium text-stone-800 transition hover:border-stone-300 hover:bg-stone-50 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                            >
+                                <Payment fontSize="small" className="text-[#1B4332] dark:text-[#C5A059]" />
+                                <span>{isProcessingPayment ? "Đang tiến hành..." : "Thanh toán VNPay"}</span>
+                            </button>
+                        </div>
+
+                        <div className="rounded-lg border border-stone-200/80 p-1.5 dark:border-stone-800">
+                            <GooglePayButton
+                                className="w-full flex items-center justify-center"
+                                environment="TEST"
+                                buttonSizeMode="fill"
+                                buttonColor="white"
+                                paymentRequest={{
+                                    apiVersion: 2,
+                                    apiVersionMinor: 0,
+                                    allowedPaymentMethods: [
+                                        {
+                                            type: 'CARD',
                                             parameters: {
-                                                gateway: 'example',
-                                                gatewayMerchantId: 'exampleGatewayMerchantId',
+                                                allowedAuthMethods: ['PAN_ONLY', 'CRYPTOGRAM_3DS'],
+                                                allowedCardNetworks: ['AMEX', 'DISCOVER', 'JCB', 'MASTERCARD', 'VISA'],
+                                            },
+                                            tokenizationSpecification: {
+                                                type: 'PAYMENT_GATEWAY',
+                                                parameters: {
+                                                    gateway: 'example',
+                                                    gatewayMerchantId: 'exampleGatewayMerchantId',
+                                                },
                                             },
                                         },
+                                    ],
+                                    merchantInfo: {
+                                        merchantId: 'YOUR_GOOGLE_MERCHANT_ID',
+                                        merchantName: 'NGUYEN HIEP - SPA ROYAL',
                                     },
-                                ],
-                                merchantInfo: {
-                                    merchantId: 'YOUR_GOOGLE_MERCHANT_ID',
-                                    merchantName: 'NGUYEN HIEP - SPA ROYAL',
-                                },
-                                transactionInfo: {
-                                    totalPriceStatus: 'FINAL',
-                                    totalPrice: totalPriceToPay.toString(),
-                                    currencyCode: 'VND',
-                                    countryCode: 'VN',
-                                },
-                            }}
-                            onLoadPaymentData={handleGooglePaySuccess}
-                            onError={handleGooglePayError}
-                        />
-                        <button
-                            onClick={handleProceedPayment}
-                            className="hover:bg-blue-500 mx-2 text-black font-bold sm:py-2 px-4 rounded focus:outline-none disabled:bg-gray-400 hover:text-white outline outline-neutral-200"
-                            disabled={isProcessingPayment}
-                        >
-                            {isProcessingPayment ? "Đang tiến hành..." : (
-                                <div className="flex items-center justify-center gap-2 rounded-lg p-2">
-                                    <Payment />
-                                    <p>Thanh toán VNPay</p>
-                                </div>
-                            )}
-                        </button>
+                                    transactionInfo: {
+                                        totalPriceStatus: 'FINAL',
+                                        totalPrice: totalPriceToPay.toString(),
+                                        currencyCode: 'VND',
+                                        countryCode: 'VN',
+                                    },
+                                }}
+                                onLoadPaymentData={handleGooglePaySuccess}
+                                onError={handleGooglePayError}
+                            />
+                        </div>
                     </div>
                 </div>
 
-                <div className="flex justify-end gap-2 mt-6">
-                    <button onClick={onClose} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                {/* Footer */}
+                <div className="flex justify-end border-t border-stone-100 px-6 py-4 dark:border-stone-800">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-lg border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+                    >
                         Đóng
                     </button>
                 </div>

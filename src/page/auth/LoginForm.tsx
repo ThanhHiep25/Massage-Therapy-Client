@@ -7,6 +7,8 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { loginUser } from "../../service/apiAuth";
+import { DEMO_ADMIN_USER, DEMO_MODE } from "../../mock/demoData";
+import { ChevronLeft } from "lucide-react";
 
 const LoginForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -41,7 +43,7 @@ const LoginForm: React.FC = () => {
       setIsLoading(false); // Tắt trạng thái đang tải
       return;
     }
-    if (!validateForm()) {
+    if (!DEMO_MODE && !validateForm()) {
       toast.error("Vui lòng kiểm tra lại các thông tin đã nhập.");
       setIsLoading(false);
       return;
@@ -129,110 +131,118 @@ const LoginForm: React.FC = () => {
 
 
   return (
-    <div className="overflow-hidden">
-      <div className="relative w-full min-h-screen px-4 sm:px-8 lg:px-16 flex flex-col sm:flex-row items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-black">
-        <ToastContainer />
-        <div className="absolute top-10 left-5">
-          <a className="text-white hover:underline cursor-pointer" onClick={() => navigation(-1)}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-8 w-8 text-white"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </a>
-        </div>
-        <div className="flex flex-col items-center justify-center sm:mr-10">
-          {/* Hiệu ứng ánh sáng */}
-          <div className="absolute w-[400px] h-[400px] bg-purple-400 opacity-30 blur-3xl rounded-full top-20 left-10"></div>
-          <div className="absolute w-[500px] h-[500px] bg-blue-400 opacity-20 blur-3xl rounded-full bottom-20 right-20"></div>
-
-          {/* Nội dung chào mừng */}
-          <div className="text-center text-white mb-10">
-            <h1 className="sm:text-[30px] text-[20px] font-bold tracking-wider">Chào mừng đến với Spa Royal</h1>
-            <p className="sm:text-lg text-sm text-gray-300 mt-2">Nơi thư giãn tuyệt đối với liệu pháp chăm sóc tự nhiên.</p>
-          </div>
-        </div>
+    <div className="min-h-screen w-full bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-900 dark:text-stone-100 px-4 py-8 flex items-center justify-center">
+      <ToastContainer />
+      <div className="w-full max-w-md space-y-4">
+        <button
+          type="button"
+          onClick={() => navigation(-1)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] px-3 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          Quay lại
+        </button>
 
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="w-full max-w-md bg-white/10 backdrop-blur-lg p-8 rounded-2xl shadow-xl text-white border border-white/20">
-          <h2 className="sm:text-2xl text-lg font-bold text-center text-gray-800 mb-4">
-            Welcome Back !
-          </h2>
+          transition={{ duration: 0.25 }}
+          className="w-full rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-[#141B18] p-7 shadow-sm"
+        >
+          <div className="mb-6">
+            <h1 className="text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+              Đăng nhập Spa Royal
+            </h1>
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              Hệ thống quản trị lịch hẹn, nhân sự và liệu trình spa
+            </p>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="text-sm">
+            <div>
+              <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                Email
+              </label>
               <input
-                name="email" type="email"
-                placeholder="Email"
+                name="email"
+                type="email"
+                placeholder="admin@sparoyal.vn"
                 onChange={handleChange}
                 onBlur={handleBlur}
-                className="w-full px-4 py-2 text-black border rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
               />
-              {errors.email && <p className="text-red-500">{errors.email}</p>}
+              {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
             </div>
-            <div className="relative w-full text-sm">
-              <>
+
+            <div>
+              <label className="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                Mật khẩu
+              </label>
+              <div className="relative">
                 <input
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Password"
+                  placeholder="••••••••"
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className="w-full px-4 py-2 text-black border rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  className="w-full rounded-xl border border-stone-300/90 dark:border-stone-700 bg-[#FAF8F5] dark:bg-[#0F1412] px-3.5 py-2.5 pr-10 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-[#1B4332] dark:focus:border-[#C5A059] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute top-5 right-3 transform -translate-y-1/2 text-gray-500"
+                  className="absolute inset-y-0 right-3 flex items-center text-stone-400 hover:text-stone-600"
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
-              </>
-              {errors.password && <p className="text-red-500">{errors.password}</p>}
+              </div>
+              {errors.password && <p className="mt-1 text-xs text-rose-600">{errors.password}</p>}
             </div>
 
-            <div className="flex items-center justify-between text-sm">
-              <a
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
                 onClick={() => navigation("/forgot-password")}
-                className="text-blue-500 hover:underline cursor-pointer"
+                className="text-xs font-medium text-[#1B4332] dark:text-[#C5A059] hover:underline"
               >
                 Quên mật khẩu?
-              </a>
+              </button>
             </div>
+
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full py-2 font-medium rounded-md transition text-sm duration-300 flex items-center justify-center ${isLoading
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-blue-500 hover:bg-blue-600 text-white"
-                }`}
+              className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-2.5 text-sm font-medium text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#0F1412] disabled:opacity-50 transition-colors flex items-center justify-center"
             >
-              {isLoading ? <LoaderCircle className="animate-spin text-center"/> : "Đăng nhập"}
+              {isLoading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "Đăng nhập"}
             </button>
           </form>
 
-          <hr className="my-4 border-gray-300" />
-          <p className="text-center text-gray-800">Bạn chưa có tài khoản ?</p>
-          <div className="flex items-center justify-between gap-2">
+          {DEMO_MODE && (
             <button
+              type="button"
+              onClick={() => {
+                login(DEMO_ADMIN_USER);
+                navigation("/");
+              }}
+              className="mt-3 w-full rounded-xl border border-[#1B4332]/25 bg-[#1B4332]/[0.07] py-2.5 text-sm font-medium text-[#1B4332] hover:bg-[#1B4332] hover:text-[#FAF8F5] dark:border-[#C5A059]/30 dark:bg-[#C5A059]/10 dark:text-[#C5A059] transition-colors"
+            >
+              Đăng nhập nhanh Demo Admin
+            </button>
+          )}
+
+          <div className="mt-6 border-t border-stone-200/80 dark:border-stone-800 pt-4 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+            <span>Chưa có tài khoản?</span>
+            <button
+              type="button"
               onClick={() => navigation("/register")}
-              className="w-44 mt-4 py-2 bg-gray-200 text-sm hover:bg-gray-300 text-gray-800 font-bold rounded-3xl transition duration-300"
+              className="font-medium text-[#1B4332] dark:text-[#C5A059] hover:underline"
             >
               Đăng ký tài khoản
             </button>
-
-           
           </div>
         </motion.div>
       </div>
     </div>
-
   );
 };
 

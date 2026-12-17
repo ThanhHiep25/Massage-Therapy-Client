@@ -30,7 +30,7 @@ const AppointmentList: React.FC<AppointmentListProps> = ({
   return (
     <div>
       {displayedAppointments.length > 0 ? (
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 sm:gap-4 gap-2 sm:bg-white/70 sm:p-3 rounded-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {displayedAppointments.map((item) => (
             <AppointmentCard
               key={item.id}
@@ -46,19 +46,16 @@ const AppointmentList: React.FC<AppointmentListProps> = ({
         <RenderNotFound />
       )}
 
-      {
-        displayedAppointments.length > 0 && (
-          <div className="flex justify-center mt-6">
-            <Pagination
-              count={Math.ceil(appointments.length / pageSize)}
-              page={currentPage}
-              onChange={handlePageChange}
-              color="primary"
-            />
-          </div>
-        )
-      }
-
+      {displayedAppointments.length > 0 && appointments.length > pageSize && (
+        <div className="flex justify-center mt-6">
+          <Pagination
+            count={Math.ceil(appointments.length / pageSize)}
+            page={currentPage}
+            onChange={handlePageChange}
+            color="primary"
+          />
+        </div>
+      )}
     </div>
   );
 };

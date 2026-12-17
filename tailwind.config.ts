@@ -4,6 +4,21 @@ module.exports = {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Geist"', "system-ui", "sans-serif"],
+        serif: ['"Geist"', "system-ui", "sans-serif"],
+        mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      colors: {
+        spa: {
+          ivory: "#FAF8F5",
+          stone: "#F3EFEA",
+          forest: "#1B4332",
+          sage: "#2D6A4F",
+          gold: "#C5A059",
+          obsidian: "#0F1412",
+        },
+      },
       keyframes: {
         fall: {
           "0%": {

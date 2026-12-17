@@ -1,4 +1,3 @@
-
 import AppoinmentList from "../../page/appointment-LichHen/Danh_sach_lich_hen";
 import BookingPage from "../../page/appointment-LichHen/DatLichhen";
 import PageDetail from "../../page/auth/PageDetails";
@@ -19,54 +18,60 @@ import AssignmentStaff from "../../page/staff-Nhanvien/Phan_Cong_NV";
 import StaffAccounts from "../../page/staff-Nhanvien/StaffAccounts";
 import ThemMoiNV from "../../page/staff-Nhanvien/Them_nhan_vien";
 import OrderPaymentHistory from "../../page/history/LS_Order";
-
+import DiscountCodePage from "../../page/discountCode/DIscountCodeAdd";
 
 interface DetailsProps {
-    currentPage: string;
+  currentPage: string;
+  onNavigate?: (page: string, index: number) => void;
 }
 
-const Details: React.FC<DetailsProps> = ({ currentPage }) => {
-    return (
-        <div className="overflow-y-auto p-4 pb-10 bg-gray-200 dark:bg-gray-800  text-gray-900 dark:text-white" style={{ height: 'calc(100vh - 64px)' }}>
-            
-            {/* Render chi tiết trang tùy thuộc vào currentPage */}
-            
-            {currentPage === 'home' && <PageDetail />}
-            {currentPage === 'hsnv' && <HieuSuatNV />}
-            {currentPage === 'tktc' && <ThongKeTC />}
-            {currentPage === 'dichvutk' && <DichVuTK />}
+const Details: React.FC<DetailsProps> = ({ currentPage, onNavigate }) => {
+  return (
+    <div
+      className="overflow-y-auto p-4 sm:p-6 pb-20 bg-[#FAF8F5] dark:bg-[#0F1412] text-stone-900 dark:text-stone-100"
+      style={{ height: "calc(100vh - 56px)" }}
+    >
+      {/* Render chi tiết trang tùy thuộc vào currentPage */}
 
-            {/* Nhan vien */}
-            {currentPage === 'themNV' && <ThemMoiNV/>}
-            {currentPage === 'danhsachNV' && <EmployeeList/>}
-            {currentPage === 'danhsachTaiKhoanNV' && <StaffAccounts/>}
-            {currentPage === 'phancongNV' && <AssignmentStaff/>}
+      {currentPage === "home" && <PageDetail onNavigate={onNavigate} />}
+      {currentPage === "hsnv" && <HieuSuatNV />}
+      {currentPage === "tktc" && <ThongKeTC />}
+      {currentPage === "dichvutk" && <DichVuTK />}
 
-            {/* Khach hang */}
-            {currentPage === 'themKH' && <AddCustomerForm />}
-            {currentPage === "danhsachKH" && <CustomersList/>}
+      {/* Nhan vien */}
+      {currentPage === "themNV" && <ThemMoiNV />}
+      {currentPage === "danhsachNV" && <EmployeeList />}
+      {currentPage === "danhsachTaiKhoanNV" && <StaffAccounts />}
+      {currentPage === "phancongNV" && <AssignmentStaff />}
 
-            {/* Dịch vụ */}
-            {currentPage === 'themSPA' && <AddService />}
-            {currentPage === 'dichvuSPA' && <ServiceList />}
+      {/* Khach hang */}
+      {currentPage === "themKH" && <AddCustomerForm />}
+      {currentPage === "danhsachKH" && <CustomersList />}
 
-            {/* Lịch hẹn */}
-            {currentPage === 'themLH' && <BookingPage />}
-            {currentPage === 'danhsachLH' && <AppoinmentList/>}
+      {/* Dịch vụ */}
+      {currentPage === "themSPA" && <AddService />}
+      {currentPage === "dichvuSPA" && <ServiceList />}
 
-            {/* Sản phẩm */}
-            {currentPage === 'themSP' && <ProductAdd />}
-            {currentPage === 'danhsachSP' && <ProductList />}
+      {/* Lịch hẹn */}
+      {currentPage === "themLH" && <BookingPage />}
+      {currentPage === "danhsachLH" && <AppoinmentList />}
 
-            {/* Đơn hàng */}
-            {currentPage === 'themDH' && <OrderAdd />}
-            {currentPage === 'danhsachDH' && <OrderList />}
+      {/* Sản phẩm */}
+      {currentPage === "themSP" && <ProductAdd />}
+      {currentPage === "danhsachSP" && <ProductList />}
 
-            {/* Lịch sử */}
-            {currentPage === 'lsdv' && <ServicePaymentHistory />}
-            {currentPage === "lsdh" && <OrderPaymentHistory/>}
-        </div>
-    );
-}
+      {/* Đơn hàng */}
+      {currentPage === "themDH" && <OrderAdd />}
+      {currentPage === "danhsachDH" && <OrderList />}
+
+      {/* Lịch sử */}
+      {currentPage === "lsdv" && <ServicePaymentHistory />}
+      {currentPage === "lsdh" && <OrderPaymentHistory />}
+
+      {/* Mã giảm giá */}
+      {currentPage === "giamgia" && <DiscountCodePage />}
+    </div>
+  );
+};
 
 export default Details;
